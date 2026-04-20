@@ -53,7 +53,6 @@ class _QuizBuilderState extends State<QuizBuilder> {
   void _saveQuiz() {
     if (!_canSave) return;
     final quiz = _buildQuiz();
-    sampleQuizzes.add(quiz); /// temp just adding them to the sampleQuizzes array
     Navigator.pop(context, quiz); // return quiz to caller
   }
 
