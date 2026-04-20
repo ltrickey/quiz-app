@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_app/question_list_item.dart';
 import 'package:quiz_app/quiz.dart';
+import 'package:quiz_app/take_quiz_view.dart';
 
 
 class QuizView extends StatelessWidget {
@@ -31,7 +32,15 @@ class QuizView extends StatelessWidget {
               itemCount: quiz.questions.length,
               itemBuilder: (context, index) => QuestionListItem(quiz.questions[index]),
             ),
-        )
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => TakeQuizView(quiz: quiz)),
+            ),
+            icon: const Icon(Icons.play_arrow),
+            label: const Text('Take Quiz'),
+        ),
     );
   }
 
