@@ -1,46 +1,131 @@
-
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:quiz_app/question.dart';
+import 'package:quiz_app/quiz.dart';
+import 'package:quiz_app/build_question_dialog.dart';
+import 'package:quiz_app/sample_quizzes.dart';
 
 class QuizBuilder extends StatefulWidget {
   const QuizBuilder({super.key});
-
-
 
   @override
   State<QuizBuilder> createState() => _QuizBuilderState();
 }
 
 class _QuizBuilderState extends State<QuizBuilder> {
-  String title = "";
-  String description = "";
-  final _questions = <int, Question>{};
-  int currentElement = 1;
+  final _titleController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _questions = <Question>[];
 
-  int get numQuestions => currentElement;
+  @override
+  void dispose() {
+    // always dispose controllers to avoid memory leaks
+    _titleController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
 
-  void addQuestion(Question question) {
-    /// restrict to only 4 possible answers
-    if (currentElement <= 4) {
-      setState(() { // triggers QuizBuilder to refresh/re-render
-        _questions.addAll({currentElement : question});
-        currentElement += 1;
-      });
-    } //TODO: What is behavior we want over 4 elements?
+  void _addQuestion(Question question) {
+    setState(() => _questions.add(question));
+  }
+
+  void _removeQuestion(int index) {
+    setState(() => _questions.removeAt(index));
+  }
+
+  Quiz _buildQuiz() {
+    return Quiz(
+      _titleController.text,
+      _descriptionController.text,
+      List.unmodifiable(_questions),
+    );
+  }
+
+  bool get _canSave =>
+      _titleController.text.isNotEmpty && _questions.isNotEmpty;
+
+  void _openAddQuestionDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => BuildQuestionDialog(onSave: _addQuestion),
+    );
+  }
+
+  void _saveQuiz() {
+    if (!_canSave) return;
+    final quiz = _buildQuiz();
+    sampleQuizzes.add(quiz); /// temp just adding them to the sampleQuizzes array
+    Navigator.pop(context, quiz); // return quiz to caller
   }
 
   @override
   Widget build(BuildContext context) {
-    /// TODO: return list of question list items
-    return const Placeholder();
+    return Scaffold(
+      appBar: AppBar(title: const Text('New Quiz')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Title and description fields
+              TextField(
+                controller: _titleController,
+                decoration: const InputDecoration(
+                  labelText: 'Quiz Title',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (_) => setState(() {}), // refresh _canSubmit
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _descriptionController,
+                decoration: const InputDecoration(
+                  labelText: 'Description',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Question list header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Questions (${_questions.length})',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  TextButton.icon(
+                    onPressed: _openAddQuestionDialog,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add Question'),
+                  ),
+                ],
+              ),
+              const Divider(),
+              // Question list
+              Expanded(
+                child: _questions.isEmpty
+                    ? const Center(child: Text('No questions yet. Add one above.'))
+                    : ListView.builder(
+                  itemCount: _questions.length,
+                  itemBuilder: (context, index) => ListTile(
+                    title: Text(_questions[index].prompt),
+                    subtitle: Text('${_questions[index].wrongAnswers.length + 1} answers'),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _removeQuestion(index),
+                    ),
+                  ),
+                ),
+              ),
+              // Submit button
+              ElevatedButton(
+                onPressed: _canSave ? _saveQuiz : null,
+                child: const Text('Save Quiz'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
-
-// class QuizBuilder extends ChangeNotifier {
-//   /// Starting out with this sort of like the ShoppingCart class
-//   final _questions = <Question>[];
-//
-//   int get numQuestions => _questions.length;
-//  
-//   // listeners might be 
-// }

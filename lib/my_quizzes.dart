@@ -1,5 +1,6 @@
 //MyQuizes - needs to show list of quizes.  Stateful
 import 'package:flutter/material.dart';
+import 'package:quiz_app/quiz_builder.dart';
 import 'package:quiz_app/quiz_list_item.dart';
 import 'sample_quizzes.dart';
 
@@ -20,15 +21,7 @@ class MyQuizzes extends StatelessWidget {
                 context,
                 MaterialPageRoute<void>(
                   builder: (BuildContext context) {
-                    return Scaffold(
-                      appBar: AppBar(title: const Text('New Quiz')),
-                      body: const Center(
-                        child: Text(
-                          'Create a New Quiz!',
-                          style: TextStyle(fontSize: 24),
-                        ),
-                      ),
-                    );
+                    return QuizBuilder();
                   },
                 ),
               );
