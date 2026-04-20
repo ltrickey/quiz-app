@@ -7,9 +7,9 @@ class Quiz {
   /// Can be taken by a QuizTaker obj maybe?
   final String title;
   final String description;
-  final List<Question> _questions;
+  final List<Question> questions;
 
-  int get numQuestions => _questions.length;
+  int get numQuestions => questions.length;
 
-  const Quiz(this.title, this.description, this._questions);
+  const Quiz(this.title, this.description, this.questions);
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_app/quiz.dart';
+import 'package:quiz_app/quiz_view.dart';
 
 class QuizListItem extends StatelessWidget {
   /// Stateless Widget to display the name, description and num questions of
@@ -10,14 +11,27 @@ class QuizListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(5),
-        child: ListTile(
-          title: Text(quiz.title),
-          subtitle: Text(quiz.description),
-          trailing: Text('${quiz.numQuestions} questions'),
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (BuildContext context) {
+                return QuizView(quiz);
+              },
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: ListTile(
+              title: Text(quiz.title),
+              subtitle: Text(quiz.description),
+              trailing: Text('${quiz.numQuestions} questions')
+          ),
         ),
-      ),
+      )
+
     );
   }
 }

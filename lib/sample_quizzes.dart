@@ -15,16 +15,16 @@ final sampleQuizzes = [
           const {1: 'red',
             2: 'blue',
             3: 'green',
-            4: 'yellow'},
-          3
+            },
+          'yellow',
       ),
       Question(
           "What time is it?",
           const {1: '10am',
             2: '8:33pm',
             3: '12am',
-            4: 'I am not awake yet'},
-          2
+            },
+          'I am not awake yet',
       ),
 
     ],
@@ -38,16 +38,17 @@ final sampleQuizzes = [
         const {1: 'red',
         2: 'blue',
         3: 'green',
-        4: 'yellow'},
-        3
+        },
+          'yellow',
+
       ),
       Question(
           "What time is it?",
           const {1: '10am',
             2: '8:33pm',
-            3: '12am',
-            4: 'I am not awake yet'},
-          2
+            3: '12am'},
+          'Go back to sleep',
+
       ),
     ],
   ),
