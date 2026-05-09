@@ -20,9 +20,11 @@ class _MyQuizzesState extends State<MyQuizzes> {
       context,
       MaterialPageRoute(builder: (_) => const QuizBuilder()),
     );
+    //if when we pop out of builder, there is a quiz saved,
+    //Add it to samplequizes - todo: hook up Floor
     if (quiz != null) {
       setState(() {
-        sampleQuizzes.add(quiz); // move add here, out of QuizBuilder
+        sampleQuizzes.add(quiz);
       });
     }
   }

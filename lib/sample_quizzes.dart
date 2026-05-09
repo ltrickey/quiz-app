@@ -8,45 +8,62 @@ final sampleQuizzes = [
 // final int correctIdx;
   Quiz(
     'Other Quiz',
-    'Lorem ipsum dolor sit amet, t aliquip ex ea commodo consequat. Duis aute irure dolor in ulla pariatur.',
+    'This is another quiz I made',
     [
       Question(
-          "What is my favorite color?",
-          const {1: 'red',
-            2: 'blue',
-            3: 'green',
-            },
-          'yellow',
+          "Who put the bop in the bop-she-bop-she-bop?",
+          const ['Who was that man?',
+            'Id like to shake his hand',
+            'he made my baby fall in love with me',
+            ],
+          'gross',
       ),
       Question(
           "What time is it?",
-          const {1: '10am',
-            2: '8:33pm',
-            3: '12am',
-            },
+          ['10am',
+            '8:33pm',
+            '12am',
+            ],
           'I am not awake yet',
+      ),
+      Question(
+        "How Now Brown Cow",
+        ['Oat',
+          'skim',
+          'whole',
+        ],
+        'chocolate',
+      ),
+      Question(
+        "Who's problem?",
+        const ['Yours',
+          'Mine',
+          'His',
+        ],
+        'Ours',
       ),
 
     ],
   ),
   Quiz(
     'First Quiz',
-    'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+    'This is my first quiz.',
     [
       Question(
         "What is my favorite color?",
-        const {1: 'red',
-        2: 'blue',
-        3: 'green',
-        },
+        const ['red',
+        'blue',
+        'green',
+        ],
           'yellow',
 
       ),
       Question(
           "What time is it?",
-          const {1: '10am',
-            2: '8:33pm',
-            3: '12am'},
+          const ['10am',
+            '8:33pm',
+            '12am'
+          ],
           'Go back to sleep',
 
       ),

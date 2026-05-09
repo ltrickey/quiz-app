@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:quiz_app/question.dart';
 import 'dart:math';
 
-//TODO: Second class that is statefulQuestionListItem?
 class QuestionListItem extends StatelessWidget {
   /// Stateless Widget to display the name, description and num questions of
   /// a quiz in a list view
@@ -11,11 +10,10 @@ class QuestionListItem extends StatelessWidget {
   late final int correctIndex;
 
   QuestionListItem(this.question, {super.key}) {
-    shuffledAnswers = question.wrongAnswers.values.toList();
+    shuffledAnswers = List.of(question.wrongAnswers);
     correctIndex = Random().nextInt(4);
     shuffledAnswers.insert(correctIndex, question.rightAnswer);
   }
-
 
   @override
   Widget build(BuildContext context) {

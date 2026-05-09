@@ -1,6 +1,6 @@
 class Question {
   final String prompt;
-  final Map<int, String> wrongAnswers;
+  final List<String> wrongAnswers;
   final String rightAnswer;
 
   Question(this.prompt, this.wrongAnswers, this.rightAnswer);

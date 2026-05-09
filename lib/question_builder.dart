@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_app/question.dart';
 
-class BuildQuestionDialog extends StatefulWidget {
+class QuestionBuilder extends StatefulWidget {
+  /// Dialogue Widget that pops up on quiz_builder
+  /// Required - an on save function passed in from parent
+  /// Widget which will deal with data persistence up widget tree
   final void Function(Question question) onSave;
-  const BuildQuestionDialog({required this.onSave, super.key});
+  const QuestionBuilder({required this.onSave, super.key});
 
   @override
-  State<BuildQuestionDialog> createState() => _BuildQuestionDialogState();
+  State<QuestionBuilder> createState() => _QuestionBuilderState();
 }
 
-class _BuildQuestionDialogState extends State<BuildQuestionDialog> {
+class _QuestionBuilderState extends State<QuestionBuilder> {
+  // conntrollers are easy way to allow each individual
+  // sub widget/part of the question to pass state management
+  // to their parent controller - Ie this question builder state object.
   final _promptController = TextEditingController();
   final _rightAnswerController = TextEditingController();
   final _wrongAnswerControllers = List.generate(3, (_) => TextEditingController());
@@ -18,7 +24,7 @@ class _BuildQuestionDialogState extends State<BuildQuestionDialog> {
   void dispose() {
     _promptController.dispose();
     _rightAnswerController.dispose();
-    for (final c in _wrongAnswerControllers) c.dispose();
+    for (final c in _wrongAnswerControllers) { c.dispose(); }
     super.dispose();
   }
 
@@ -29,10 +35,9 @@ class _BuildQuestionDialogState extends State<BuildQuestionDialog> {
 
   void _save() {
     if (!_canSave) return;
-    final wrongAnswers = {
-      for (int i = 0; i < _wrongAnswerControllers.length; i++)
-        i: _wrongAnswerControllers[i].text
-    };
+    final wrongAnswers = [
+      ..._wrongAnswerControllers.map((controller) => controller.text)];
+
     widget.onSave(Question(
       _promptController.text,
       wrongAnswers,

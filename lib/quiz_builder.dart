@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_app/question.dart';
 import 'package:quiz_app/quiz.dart';
-import 'package:quiz_app/build_question_dialog.dart';
-import 'package:quiz_app/sample_quizzes.dart';
+import 'package:quiz_app/question_builder.dart';
 
 class QuizBuilder extends StatefulWidget {
   const QuizBuilder({super.key});
@@ -14,6 +13,7 @@ class QuizBuilder extends StatefulWidget {
 class _QuizBuilderState extends State<QuizBuilder> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _timerController = TextEditingController();
   final _questions = <Question>[];
 
   @override
@@ -21,6 +21,7 @@ class _QuizBuilderState extends State<QuizBuilder> {
     // always dispose controllers to avoid memory leaks
     _titleController.dispose();
     _descriptionController.dispose();
+    _timerController.dispose();
     super.dispose();
   }
 
@@ -37,16 +38,21 @@ class _QuizBuilderState extends State<QuizBuilder> {
       _titleController.text,
       _descriptionController.text,
       List.unmodifiable(_questions),
+      int.tryParse(_timerController.text)
     );
   }
 
-  bool get _canSave =>
-      _titleController.text.isNotEmpty && _questions.isNotEmpty;
+  bool get _canSave {
+    final timerVal = int.tryParse(_timerController.text);
+    final timerOk = _timerController.text.isEmpty || (timerVal != null && timerVal <= 300);
+    return timerOk && _titleController.text.isNotEmpty && _questions.isNotEmpty;
+  }
+
 
   void _openAddQuestionDialog() {
     showDialog(
       context: context,
-      builder: (_) => BuildQuestionDialog(onSave: _addQuestion),
+      builder: (_) => QuestionBuilder(onSave: _addQuestion),
     );
   }
 
@@ -82,6 +88,22 @@ class _QuizBuilderState extends State<QuizBuilder> {
                   labelText: 'Description',
                   border: OutlineInputBorder(),
                 ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _timerController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: 'Optional Time Limit (in seconds)',
+                  border: const OutlineInputBorder(),
+                  errorText: () {
+                    final val = int.tryParse(_timerController.text);
+                    if (_timerController.text.isEmpty) return null;
+                    if (val == null || val > 300) return 'Max 300 seconds';
+                    return null;
+                  }(),
+                ),
+                onChanged: (_) => setState(() {}), // refresh _canSubmit
               ),
               const SizedBox(height: 16),
               // Question list header

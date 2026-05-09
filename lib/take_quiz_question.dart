@@ -24,7 +24,8 @@ class _TakeQuizQuestionState extends State<TakeQuizQuestion> {
   @override
   void initState() {
     super.initState();
-    shuffledAnswers = widget.question.wrongAnswers.values.toList();
+    shuffledAnswers = List.of(widget.question.wrongAnswers);
+    shuffledAnswers.shuffle(); //actually shuffle answers
     correctIndex = Random().nextInt(shuffledAnswers.length + 1);
     shuffledAnswers.insert(correctIndex, widget.question.rightAnswer);
   }

@@ -8,8 +8,8 @@ class Quiz {
   final String title;
   final String description;
   final List<Question> questions;
-
+  final int? quizTime; // optional number in seconds of how long quiz should last
   int get numQuestions => questions.length;
 
-  const Quiz(this.title, this.description, this.questions);
+  const Quiz(this.title, this.description, this.questions, [this.quizTime]);
 }
