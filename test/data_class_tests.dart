@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:quiz_app/question.dart';
-import 'package:quiz_app/quiz.dart';
+import 'package:quiz_app/data/question.dart';
+import 'package:quiz_app/data/quiz.dart';
 
 const String quizTitle = 'Quiz Title';
 const String desc = 'A quiz Description';

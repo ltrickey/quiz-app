@@ -1,10 +1,10 @@
 //MyQuizes - needs to show list of quizes.  Stateful
 import 'package:flutter/material.dart';
-import 'package:quiz_app/quiz.dart';
+import 'package:provider/provider.dart';
+import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/quiz_builder.dart';
 import 'package:quiz_app/quiz_list_item.dart';
-import 'sample_quizzes.dart';
-
+import 'data/quiz_repository.dart';
 
 class MyQuizzes extends StatefulWidget {
   const MyQuizzes({super.key});
@@ -14,18 +14,29 @@ class MyQuizzes extends StatefulWidget {
 }
 
 class _MyQuizzesState extends State<MyQuizzes> {
+  List<Quiz> _quizzes = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadQuizzes();
+  }
+
+  Future<void> _loadQuizzes() async {
+    final repo = context.read<QuizRepository>();
+    final quizzes = await repo.getAll();
+    setState(() => _quizzes = quizzes);
+  }
 
   void _openQuizBuilder() async {
+    final repo = context.read<QuizRepository>();
     final quiz = await Navigator.push<Quiz>(
       context,
       MaterialPageRoute(builder: (_) => const QuizBuilder()),
     );
-    //if when we pop out of builder, there is a quiz saved,
-    //Add it to samplequizes - todo: hook up Floor
-    if (quiz != null) {
-      setState(() {
-        sampleQuizzes.add(quiz);
-      });
+    if (quiz != null && mounted) {
+      await repo.save(quiz);
+      await _loadQuizzes();
     }
   }
 
@@ -45,11 +56,10 @@ class _MyQuizzesState extends State<MyQuizzes> {
       ),
       body: SafeArea(
         child: ListView.builder(
-          itemCount: sampleQuizzes.length,
-          itemBuilder: (context, index) => QuizListItem(sampleQuizzes[index]),
+          itemCount: _quizzes.length,
+          itemBuilder: (context, index) => QuizListItem(_quizzes[index]),
         ),
       ),
     );
   }
 }
-

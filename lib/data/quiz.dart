@@ -1,4 +1,4 @@
-import 'package:quiz_app/question.dart';
+import 'package:quiz_app/data/question.dart';
 
 class Quiz {
   /// Data Class for Quiz objects, right now thinking stateless

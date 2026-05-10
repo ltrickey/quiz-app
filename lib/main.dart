@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:quiz_app/data/database.dart';
+import 'package:quiz_app/data/quiz_repository.dart';
 import 'package:quiz_app/my_quizzes.dart';
+import 'package:provider/provider.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final database = await AppDatabase.getInstance();
+  final repository = FloorQuizRepository(database);
+  runApp(
+    Provider<QuizRepository>(
+      create: (_) => repository,
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -14,7 +25,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Quiz App',
       theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
       home: const MyQuizzes(),
     );

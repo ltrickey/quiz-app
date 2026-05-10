@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:quiz_app/question.dart';
+import 'package:quiz_app/data/question.dart';
 import 'dart:math';
 
 class QuestionListItem extends StatelessWidget {

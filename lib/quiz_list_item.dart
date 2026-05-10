@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:quiz_app/quiz.dart';
+import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/quiz_view.dart';
 
 class QuizListItem extends StatelessWidget {

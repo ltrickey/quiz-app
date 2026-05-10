@@ -1,5 +1,5 @@
-import 'package:quiz_app/question.dart';
-import 'package:quiz_app/quiz.dart';
+import 'package:quiz_app/data/question.dart';
+import 'package:quiz_app/data/quiz.dart';
 
 final sampleQuizzes = [
 

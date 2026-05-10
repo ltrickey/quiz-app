@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:quiz_app/quiz.dart';
+import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/take_quiz_question.dart';
 
 class TakeQuizView extends StatefulWidget {

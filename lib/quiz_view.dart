@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_app/question_list_item.dart';
-import 'package:quiz_app/quiz.dart';
+import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/take_quiz_view.dart';
 
 
