@@ -1,7 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:quiz_app/data/question_attempt_result.dart';
 import 'package:quiz_app/data/quiz.dart';
+import 'package:quiz_app/data/quiz_repository.dart';
 import 'package:quiz_app/take_quiz_question.dart';
+import 'package:provider/provider.dart';
+
+const int maxInteger = 0x7FFFFFFFFFFFFFFF;
 
 class TakeQuizView extends StatefulWidget {
   final Quiz quiz;
@@ -14,43 +19,57 @@ class TakeQuizView extends StatefulWidget {
 class _TakeQuizViewState extends State<TakeQuizView> {
   int numAnswered = 0;
   int numCorrect = 0;
-  Timer? _timer;
+  late Timer _timer;
   int? remainingSeconds;
+  late QuizRepository repo;
+  final List<QuestionAttemptResult> _results = [];
+
 
   @override
   void initState() {
     super.initState();
+    _loadQuizRepo(); // load repo so we can save changes when done.
     if (widget.quiz.quizTime != null) {
       remainingSeconds = widget.quiz.quizTime;
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        setState(() {
-          remainingSeconds = remainingSeconds! - 1;
-          if (remainingSeconds! <= 0) {
-            _timer?.cancel();
-            _showResults();
-          }
-        });
-      });
+    } else {
+      // if there is no default time set it for high default
+      remainingSeconds = maxInteger;
     }
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() {
+        remainingSeconds = remainingSeconds! - 1;
+        if (remainingSeconds! <= 0) {
+          _timer.cancel();
+          _showResults();
+        }
+      });
+    });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _timer.cancel();
     super.dispose();
   }
 
-  void _onAnswered(bool correct) {
+  Future<void> _loadQuizRepo() async {
+    repo = context.read<QuizRepository>();
+  }
+
+  void _onAnswered(QuestionAttemptResult result) {
     ///callback function to set sate here tracking answered and correct questions
     ///passed through to child Widgets so they can update shared state,
     setState(() {
       numAnswered++;
-      if (correct) numCorrect++;
+      if (result.correct) numCorrect++;
+      // need to also for each question, pull out the prompt and whether it was correct or not.
+      _results.add(result);
     });
   }
 
   void _showResults() {
-    _timer?.cancel();
+    _timer.cancel();
+    // add async to submit results.
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -60,9 +79,11 @@ class _TakeQuizViewState extends State<TakeQuizView> {
           'Answered: $numAnswered/${widget.quiz.questions.length}\n'
           'Correct: $numCorrect${numAnswered > 0 ? ' (${(numCorrect / numAnswered * 100).round()}% of answered)' : ''}',
         ),
+        // TODO: Do we show how long the user took to answer or just save it?
         actions: [
           TextButton(
-            onPressed: () { //TODO: NAvigator
+            onPressed: () {
+              //TODO: NAvigator
               Navigator.pop(context);
               Navigator.pop(context);
             },
@@ -80,12 +101,16 @@ class _TakeQuizViewState extends State<TakeQuizView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.quiz.title} — $numAnswered/${widget.quiz.questions.length} answered'),
+        title: Text(
+          '${widget.quiz.title} — $numAnswered/${widget.quiz.questions.length} answered',
+        ),
       ),
       body: SafeArea(
         child: Column(
           children: [
-            if (remainingSeconds != null)
+            // only show remaining seconds if there is a user provided timer
+            // otherwise we still run the timer but don't show remaining seconds.
+            if (widget.quiz.quizTime != null)
               Container(
                 width: double.infinity,
                 color: timerLow ? Colors.red.shade100 : Colors.blue.shade50,
@@ -95,7 +120,9 @@ class _TakeQuizViewState extends State<TakeQuizView> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: timerLow ? Colors.red.shade800 : Colors.blue.shade800,
+                    color: timerLow
+                        ? Colors.red.shade800
+                        : Colors.blue.shade800,
                   ),
                 ),
               ),

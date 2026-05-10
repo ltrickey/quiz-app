@@ -6,6 +6,7 @@ abstract class QuizRepository {
   Future<List<Quiz>> getAll();
   Future<Quiz?> getById(int id);
   Future<void> save(Quiz quiz);
+  Future<void> saveQuizAttempt()
 }
 
 class FloorQuizRepository implements QuizRepository {

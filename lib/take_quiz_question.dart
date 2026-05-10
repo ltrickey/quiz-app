@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:quiz_app/data/question.dart';
 import 'dart:math';
 
+import 'package:quiz_app/data/question_attempt_result.dart';
+
 class TakeQuizQuestion extends StatefulWidget {
   final Question question;
-  final void Function(bool correct) onAnswered;
+  final void Function(QuestionAttemptResult result) onAnswered;
 
   const TakeQuizQuestion({
     required this.question,
@@ -33,7 +35,10 @@ class _TakeQuizQuestionState extends State<TakeQuizQuestion> {
   void _onTap(int index) {
     if (selectedIndex != null) return; // locked
     setState(() => selectedIndex = index);
-    widget.onAnswered(index == correctIndex); // notify parent
+     widget.onAnswered(QuestionAttemptResult(
+      prompt: widget.question.prompt,
+      correct: index == correctIndex,
+    )); // notify parent
   }
 
   Color _tileColor(int index) {

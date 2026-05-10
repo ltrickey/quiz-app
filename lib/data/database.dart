@@ -32,4 +32,9 @@ abstract class AppDatabase extends FloorDatabase {
       );
     }
   }
+
+  @transaction
+  Future<void> saveQuizAttemptWithAnswers() async {
+
+  }
 }
