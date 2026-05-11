@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:quiz_app/data/question_attempt.dart';
 import 'package:quiz_app/data/quiz.dart';
+import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
 import 'package:quiz_app/take_quiz_question.dart';
 import 'package:provider/provider.dart';
@@ -68,7 +69,13 @@ class _TakeQuizViewState extends State<TakeQuizView> {
 
   void _showResults() {
     _timer.cancel();
-    // add async to submit results.
+    final timeToComplete = (widget.quiz.quizTime ?? maxInteger) - remainingSeconds!;
+    repo.saveAttempt(QuizAttempt(
+      quizId: widget.quiz.id ?? 0,
+      completed: DateTime.now(),
+      timeToComplete: timeToComplete,
+      answers: _results,
+    ));
     showDialog(
       context: context,
       barrierDismissible: false,

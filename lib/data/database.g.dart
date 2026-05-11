@@ -76,6 +76,10 @@ class _$AppDatabase extends AppDatabase {
 
   QuizDao? _quizDaoInstance;
 
+  QuizAttemptDao? _quizAttemptDaoInstance;
+
+  QuestionAttemptDao? _questionAttemptDaoInstance;
+
   Future<sqflite.Database> open(
     String path,
     List<Migration> migrations, [
@@ -101,6 +105,10 @@ class _$AppDatabase extends AppDatabase {
             'CREATE TABLE IF NOT EXISTS `questions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `quizId` INTEGER NOT NULL, `prompt` TEXT NOT NULL, `rightAnswer` TEXT NOT NULL, `wrongAnswers` TEXT NOT NULL)');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `quizzes` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `quizTime` INTEGER)');
+        await database.execute(
+            'CREATE TABLE IF NOT EXISTS `questionAttempts` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `quizAttemptId` INTEGER NOT NULL, `prompt` TEXT NOT NULL, `correct` INTEGER NOT NULL)');
+        await database.execute(
+            'CREATE TABLE IF NOT EXISTS `quizAttempts` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `quizId` INTEGER NOT NULL, `finishTime` INTEGER NOT NULL, `secondsToFinish` INTEGER NOT NULL, `numCorrect` INTEGER NOT NULL, `numTotal` INTEGER NOT NULL)');
 
         await callback?.onCreate?.call(database, version);
       },
@@ -116,6 +124,18 @@ class _$AppDatabase extends AppDatabase {
   @override
   QuizDao get quizDao {
     return _quizDaoInstance ??= _$QuizDao(database, changeListener);
+  }
+
+  @override
+  QuizAttemptDao get quizAttemptDao {
+    return _quizAttemptDaoInstance ??=
+        _$QuizAttemptDao(database, changeListener);
+  }
+
+  @override
+  QuestionAttemptDao get questionAttemptDao {
+    return _questionAttemptDaoInstance ??=
+        _$QuestionAttemptDao(database, changeListener);
   }
 }
 
@@ -224,3 +244,96 @@ class _$QuizDao extends QuizDao {
         quiz, OnConflictStrategy.abort);
   }
 }
+
+class _$QuizAttemptDao extends QuizAttemptDao {
+  _$QuizAttemptDao(
+    this.database,
+    this.changeListener,
+  )   : _queryAdapter = QueryAdapter(database),
+        _quizAttemptEntityInsertionAdapter = InsertionAdapter(
+            database,
+            'quizAttempts',
+            (QuizAttemptEntity item) => <String, Object?>{
+                  'id': item.id,
+                  'quizId': item.quizId,
+                  'finishTime': _dateTimeConverter.encode(item.finishTime),
+                  'secondsToFinish': item.secondsToFinish,
+                  'numCorrect': item.numCorrect,
+                  'numTotal': item.numTotal
+                });
+
+  final sqflite.DatabaseExecutor database;
+
+  final StreamController<String> changeListener;
+
+  final QueryAdapter _queryAdapter;
+
+  final InsertionAdapter<QuizAttemptEntity> _quizAttemptEntityInsertionAdapter;
+
+  @override
+  Future<List<QuizAttemptEntity>> getAttemptsForQuiz(int quizId) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM quizAttempts WHERE quizId = ?1',
+        mapper: (Map<String, Object?> row) => QuizAttemptEntity(
+            id: row['id'] as int?,
+            quizId: row['quizId'] as int,
+            finishTime: _dateTimeConverter.decode(row['finishTime'] as int),
+            secondsToFinish: row['secondsToFinish'] as int,
+            numCorrect: row['numCorrect'] as int,
+            numTotal: row['numTotal'] as int),
+        arguments: [quizId]);
+  }
+
+  @override
+  Future<int> insertQuizAttempt(QuizAttemptEntity questionAttempt) {
+    return _quizAttemptEntityInsertionAdapter.insertAndReturnId(
+        questionAttempt, OnConflictStrategy.abort);
+  }
+}
+
+class _$QuestionAttemptDao extends QuestionAttemptDao {
+  _$QuestionAttemptDao(
+    this.database,
+    this.changeListener,
+  )   : _queryAdapter = QueryAdapter(database),
+        _questionAttemptEntityInsertionAdapter = InsertionAdapter(
+            database,
+            'questionAttempts',
+            (QuestionAttemptEntity item) => <String, Object?>{
+                  'id': item.id,
+                  'quizAttemptId': item.quizAttemptId,
+                  'prompt': item.prompt,
+                  'correct': item.correct ? 1 : 0
+                });
+
+  final sqflite.DatabaseExecutor database;
+
+  final StreamController<String> changeListener;
+
+  final QueryAdapter _queryAdapter;
+
+  final InsertionAdapter<QuestionAttemptEntity>
+      _questionAttemptEntityInsertionAdapter;
+
+  @override
+  Future<List<QuestionAttemptEntity>> getQuestionsForAttempt(
+      int quizAttemptId) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM questionAttempts WHERE quizAttemptId = ?1',
+        mapper: (Map<String, Object?> row) => QuestionAttemptEntity(
+            id: row['id'] as int?,
+            quizAttemptId: row['quizAttemptId'] as int,
+            prompt: row['prompt'] as String,
+            correct: (row['correct'] as int) != 0),
+        arguments: [quizAttemptId]);
+  }
+
+  @override
+  Future<int> insertQuestionAttempt(QuestionAttemptEntity questionAttempt) {
+    return _questionAttemptEntityInsertionAdapter.insertAndReturnId(
+        questionAttempt, OnConflictStrategy.abort);
+  }
+}
+
+// ignore_for_file: unused_element
+final _dateTimeConverter = DateTimeConverter();

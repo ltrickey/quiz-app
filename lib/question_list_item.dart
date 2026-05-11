@@ -1,19 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_app/data/question.dart';
-import 'dart:math';
 
 class QuestionListItem extends StatelessWidget {
   /// Stateless Widget to display the name, description and num questions of
   /// a quiz in a list view
   final Question question;
-  late final List<String> shuffledAnswers;
-  late final int correctIndex;
 
-  QuestionListItem(this.question, {super.key}) {
-    shuffledAnswers = List.of(question.wrongAnswers);
-    correctIndex = Random().nextInt(4);
-    shuffledAnswers.insert(correctIndex, question.rightAnswer);
-  }
+  const QuestionListItem(this.question, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,16 +17,17 @@ class QuestionListItem extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+              padding: const EdgeInsets.symmetric(
+                vertical: 8.0,
+                horizontal: 16.0,
+              ),
               child: Text(
                 question.prompt,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
-            const Divider(),
-            ...shuffledAnswers.map((answer) => Text(answer))
           ],
         ),
       ),

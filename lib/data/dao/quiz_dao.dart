@@ -1,5 +1,5 @@
 import 'package:floor/floor.dart';
-import 'package:quiz_app/data/quiz_entity.dart';
+import 'package:quiz_app/data/entity/quiz_entity.dart';
 
 @dao
 abstract class QuizDao {

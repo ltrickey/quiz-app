@@ -1,58 +1,64 @@
 // required package imports
 import 'dart:async';
 import 'package:floor/floor.dart';
-import 'package:quiz_app/data/question_attempt_entity.dart';
-import 'package:quiz_app/data/quiz_attempt.dart';
-import 'package:quiz_app/data/quiz_attempt_dao.dart';
-import 'package:quiz_app/data/quiz_attempt_entity.dart';
-import 'package:quiz_app/data/quiz_attempt_mapper.dart';
+import 'package:quiz_app/data/dao/question_attempt_dao.dart';
+import 'package:quiz_app/data/entity/question_attempt_entity.dart';
+import 'package:quiz_app/data/dao/quiz_attempt_dao.dart';
+import 'package:quiz_app/data/entity/quiz_attempt_entity.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
-import 'package:quiz_app/data/quiz_mapper.dart';
-import 'package:quiz_app/data/quiz.dart';
 
-import 'question_dao.dart';
-import 'quiz_dao.dart';
+import 'dao/question_dao.dart';
+import 'dao/quiz_dao.dart';
 
-import 'question_entity.dart';
-import 'quiz_entity.dart';
+import 'entity/question_entity.dart';
+import 'entity/quiz_entity.dart';
 
 
 part 'database.g.dart'; // the generated code will be there
 
+class DateTimeConverter extends TypeConverter<DateTime, int> {
+  @override
+  DateTime decode(int databaseValue) =>
+      DateTime.fromMillisecondsSinceEpoch(databaseValue);
+
+  @override
+  int encode(DateTime value) => value.millisecondsSinceEpoch;
+}
+
+@TypeConverters([DateTimeConverter])
 @Database(version: 1, entities: [QuestionEntity, QuizEntity, QuestionAttemptEntity, QuizAttemptEntity])
 abstract class AppDatabase extends FloorDatabase {
   QuestionDao get questionDao;
   QuizDao get quizDao;
+  QuizAttemptDao get quizAttemptDao;
+  QuestionAttemptDao get questionAttemptDao;
 
   static Future<AppDatabase> getInstance() async {
     return await $FloorAppDatabase.databaseBuilder('quiz_app.db').build();
   }
 
   @transaction
-  Future<void> saveQuizWithQuestions(Quiz quiz) async {
-    final quizId = await quizDao.insertQuiz(QuizMapper.fromDomain(quiz));
-    for (final question in quiz.questions) {
-      await questionDao.insertQuestion(
-        QuizMapper.questionFromDomain(question, quizId),
-      );
+  Future<void> saveQuizWithQuestions(
+    QuizEntity quiz,
+    List<QuestionEntity> Function(int quizId) buildQuestions,
+  ) async {
+    final quizId = await quizDao.insertQuiz(quiz);
+    for (final q in buildQuestions(quizId)) {
+      await questionDao.insertQuestion(q);
     }
   }
 
   @transaction
-  Future<void> saveQuizAttemptWithAnswers(QuizAttempt quizAttempt) async {
-    final quizAttemptId = await QuizAttemptDao.insertQuizAttempt(QuizAttemptMapper.fromDomain(quizAttempt));
+  Future<void> saveQuizAttemptWithAnswers(
+    QuizAttemptEntity attempt,
+    List<QuestionAttemptEntity> Function(int quizAttemptId) buildQuestions,
+  ) async {
+    final quizAttemptId = await quizAttemptDao.insertQuizAttempt(attempt);
+    for (final q in buildQuestions(quizAttemptId)) {
+      await questionAttemptDao.insertQuestionAttempt(q);
+    }
   }
 
-@transaction
-Future<void> saveQuizAttemptWithAnswers(QuizAttempt quizAttempt, int quizId) async {
-  final quizAttemptId = await quizAttemptDao.insertQuizAttempt(
-    QuizAttemptMapper.fromDomain(quizAttempt, quizId),
-  );
-  final questions = QuizAttemptMapper.questionsFromDomain(quizAttempt, quizAttemptId);
-  for (final q in questions) {
-    await questionAttemptDao.insertQuestionAttempt(q);
-  }
-}
 
   
 }

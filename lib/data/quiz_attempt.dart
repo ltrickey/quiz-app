@@ -14,11 +14,12 @@ class QuizAttempt {
   final int timeToComplete; // in seconds, how long it took the user to complete
   // for each question - Right/Wrong
   final List<QuestionAttempt> answers;
-  //TODO: ADD QUIZ ID HERE?????
+  final int quizId;
 
   QuizAttempt({
     required this.completed,
     required this.timeToComplete,
     required this.answers,
+    required this.quizId,
   });
 }
