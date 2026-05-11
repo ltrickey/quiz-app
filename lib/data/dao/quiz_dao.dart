@@ -3,7 +3,7 @@ import 'package:quiz_app/data/entity/quiz_entity.dart';
 
 @dao
 abstract class QuizDao {
-  @Query('SELECT * FROM quizzes')
+  @Query('SELECT * FROM quizzes ORDER BY createdAt DESC')
   Future<List<QuizEntity>> getAllQuizzes();
   
   @Query('SELECT * FROM quizzes WHERE id = :id')

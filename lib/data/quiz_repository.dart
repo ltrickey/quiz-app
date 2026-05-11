@@ -33,6 +33,7 @@ class FloorQuizRepository implements QuizRepository {
     questions.map(_questionToDomain).toList(),
     entity.quizTime,
     entity.id,
+    entity.createdAt,
   );
 
   QuizEntity _quizFromDomain(Quiz quiz) => QuizEntity(
@@ -40,6 +41,7 @@ class FloorQuizRepository implements QuizRepository {
     title: quiz.title,
     description: quiz.description,
     quizTime: quiz.quizTime,
+    createdAt: DateTime.now(),
   );
 
   QuestionEntity _questionFromDomain(Question question, int quizId) => QuestionEntity(
