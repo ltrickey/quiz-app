@@ -69,13 +69,16 @@ class _TakeQuizViewState extends State<TakeQuizView> {
 
   void _showResults() {
     _timer.cancel();
-    final timeToComplete = (widget.quiz.quizTime ?? maxInteger) - remainingSeconds!;
-    repo.saveAttempt(QuizAttempt(
-      quizId: widget.quiz.id ?? 0,
-      completed: DateTime.now(),
-      timeToComplete: timeToComplete,
-      answers: _results,
-    ));
+    final timeToComplete =
+        (widget.quiz.quizTime ?? maxInteger) - remainingSeconds!;
+    repo.saveAttempt(
+      QuizAttempt(
+        quizId: widget.quiz.id ?? 0,
+        completed: DateTime.now(),
+        timeToComplete: timeToComplete,
+        answers: _results,
+      ),
+    );
     showDialog(
       context: context,
       barrierDismissible: false,
