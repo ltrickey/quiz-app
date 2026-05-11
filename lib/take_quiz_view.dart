@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:quiz_app/data/question_attempt_result.dart';
+import 'package:quiz_app/data/question_attempt.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
 import 'package:quiz_app/take_quiz_question.dart';
@@ -22,8 +22,7 @@ class _TakeQuizViewState extends State<TakeQuizView> {
   late Timer _timer;
   int? remainingSeconds;
   late QuizRepository repo;
-  final List<QuestionAttemptResult> _results = [];
-
+  final List<QuestionAttempt> _results = [];
 
   @override
   void initState() {
@@ -56,7 +55,7 @@ class _TakeQuizViewState extends State<TakeQuizView> {
     repo = context.read<QuizRepository>();
   }
 
-  void _onAnswered(QuestionAttemptResult result) {
+  void _onAnswered(QuestionAttempt result) {
     ///callback function to set sate here tracking answered and correct questions
     ///passed through to child Widgets so they can update shared state,
     setState(() {

@@ -1,12 +1,17 @@
+import 'package:quiz_app/data/question_attempt.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/data/database.dart';
+import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/data/quiz_mapper.dart';
 
 abstract class QuizRepository {
   Future<List<Quiz>> getAll();
   Future<Quiz?> getById(int id);
   Future<void> save(Quiz quiz);
-  Future<void> saveQuizAttempt()
+  Future<void> saveQuizAttempt(); //Quiz Attempt?
+
+  Future<List<QuizAttempt>> getAttemptsForQuiz(int quizId);
+  Future<List<QuestionAttempt>> getQuestionAttemptsForQuizAttempt(int quizAttemptId);
 }
 
 class FloorQuizRepository implements QuizRepository {

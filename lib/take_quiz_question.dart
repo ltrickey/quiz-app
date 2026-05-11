@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:quiz_app/data/question.dart';
 import 'dart:math';
 
-import 'package:quiz_app/data/question_attempt_result.dart';
+import 'package:quiz_app/data/question_attempt.dart';
 
 class TakeQuizQuestion extends StatefulWidget {
   final Question question;
-  final void Function(QuestionAttemptResult result) onAnswered;
+  final void Function(QuestionAttempt result) onAnswered;
 
   const TakeQuizQuestion({
     required this.question,
@@ -35,10 +35,12 @@ class _TakeQuizQuestionState extends State<TakeQuizQuestion> {
   void _onTap(int index) {
     if (selectedIndex != null) return; // locked
     setState(() => selectedIndex = index);
-     widget.onAnswered(QuestionAttemptResult(
-      prompt: widget.question.prompt,
-      correct: index == correctIndex,
-    )); // notify parent
+    widget.onAnswered(
+      QuestionAttempt(
+        prompt: widget.question.prompt,
+        correct: index == correctIndex,
+      ),
+    ); // notify parent
   }
 
   Color _tileColor(int index) {
@@ -50,8 +52,10 @@ class _TakeQuizQuestionState extends State<TakeQuizQuestion> {
 
   Icon _trailingIcon(int index) {
     if (selectedIndex == null) return const Icon(Icons.circle_outlined);
-    if (index == correctIndex) return const Icon(Icons.check_circle, color: Colors.green);
-    if (index == selectedIndex) return const Icon(Icons.cancel, color: Colors.red);
+    if (index == correctIndex)
+      return const Icon(Icons.check_circle, color: Colors.green);
+    if (index == selectedIndex)
+      return const Icon(Icons.cancel, color: Colors.red);
     return const Icon(Icons.circle_outlined);
   }
 
@@ -64,24 +68,30 @@ class _TakeQuizQuestionState extends State<TakeQuizQuestion> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+              padding: const EdgeInsets.symmetric(
+                vertical: 8.0,
+                horizontal: 16.0,
+              ),
               child: Text(
                 widget.question.prompt,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
             const Divider(),
-            ...List.generate(shuffledAnswers.length, (index) => ListTile(
-              tileColor: _tileColor(index),
-              title: Text(shuffledAnswers[index]),
-              trailing: _trailingIcon(index),
-              onTap: () => _onTap(index),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+            ...List.generate(
+              shuffledAnswers.length,
+              (index) => ListTile(
+                tileColor: _tileColor(index),
+                title: Text(shuffledAnswers[index]),
+                trailing: _trailingIcon(index),
+                onTap: () => _onTap(index),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
-            )),
+            ),
           ],
         ),
       ),

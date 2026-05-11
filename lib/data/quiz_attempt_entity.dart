@@ -6,14 +6,16 @@ class QuizAttemptEntity {
   final int? id;
   final int quizId;
   final DateTime finishTime;
-  final int secondsToFinish; // do we always save this? even if no time set
-  /// instead of saving all the entities here, save in separate table
-  /// the combination primary key would be attemptID + question ID
+  final int secondsToFinish; 
+  final int numCorrect; // number of answers correct.  
+  final int numTotal; // num questions in quiz
 
   QuizAttemptEntity({
     required this.id,
     required this.quizId,
     required this.finishTime,
     required this.secondsToFinish,
+    required this.numCorrect,
+    required this.numTotal,
   });
 }
