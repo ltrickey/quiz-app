@@ -104,7 +104,7 @@ class _$AppDatabase extends AppDatabase {
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `questions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `quizId` INTEGER NOT NULL, `prompt` TEXT NOT NULL, `rightAnswer` TEXT NOT NULL, `wrongAnswers` TEXT NOT NULL)');
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `quizzes` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `quizTime` INTEGER)');
+            'CREATE TABLE IF NOT EXISTS `quizzes` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `quizTime` INTEGER, `createdAt` INTEGER NOT NULL)');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `questionAttempts` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `quizAttemptId` INTEGER NOT NULL, `prompt` TEXT NOT NULL, `correct` INTEGER NOT NULL)');
         await database.execute(
@@ -206,7 +206,8 @@ class _$QuizDao extends QuizDao {
                   'id': item.id,
                   'title': item.title,
                   'description': item.description,
-                  'quizTime': item.quizTime
+                  'quizTime': item.quizTime,
+                  'createdAt': _dateTimeConverter.encode(item.createdAt)
                 });
 
   final sqflite.DatabaseExecutor database;
@@ -219,12 +220,14 @@ class _$QuizDao extends QuizDao {
 
   @override
   Future<List<QuizEntity>> getAllQuizzes() async {
-    return _queryAdapter.queryList('SELECT * FROM quizzes',
+    return _queryAdapter.queryList(
+        'SELECT * FROM quizzes ORDER BY createdAt DESC',
         mapper: (Map<String, Object?> row) => QuizEntity(
             id: row['id'] as int?,
             title: row['title'] as String,
             description: row['description'] as String,
-            quizTime: row['quizTime'] as int?));
+            quizTime: row['quizTime'] as int?,
+            createdAt: _dateTimeConverter.decode(row['createdAt'] as int)));
   }
 
   @override
@@ -234,7 +237,8 @@ class _$QuizDao extends QuizDao {
             id: row['id'] as int?,
             title: row['title'] as String,
             description: row['description'] as String,
-            quizTime: row['quizTime'] as int?),
+            quizTime: row['quizTime'] as int?,
+            createdAt: _dateTimeConverter.decode(row['createdAt'] as int)),
         arguments: [id]);
   }
 
@@ -273,7 +277,7 @@ class _$QuizAttemptDao extends QuizAttemptDao {
   @override
   Future<List<QuizAttemptEntity>> getAttemptsForQuiz(int quizId) async {
     return _queryAdapter.queryList(
-        'SELECT * FROM quizAttempts WHERE quizId = ?1',
+        'SELECT * FROM quizAttempts WHERE quizId = ?1 ORDER BY finishTime DESC',
         mapper: (Map<String, Object?> row) => QuizAttemptEntity(
             id: row['id'] as int?,
             quizId: row['quizId'] as int,

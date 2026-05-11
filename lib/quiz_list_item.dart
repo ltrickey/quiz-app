@@ -27,7 +27,7 @@ class QuizListItem extends StatelessWidget {
           child: ListTile(
               title: Text(quiz.title),
               subtitle: Text(quiz.description),
-              trailing: Text('${quiz.numQuestions} questions')
+              trailing: Text('${quiz.numQuestions} question(s)')
           ),
         ),
       )

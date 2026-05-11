@@ -55,7 +55,8 @@ class _MyQuizzesState extends State<MyQuizzes> {
         actionsPadding: const EdgeInsets.all(2),
       ),
       body: SafeArea(
-        child: ListView.builder(
+        child: _quizzes.isEmpty ? Text("No quizzes yet! Make one!") : 
+        ListView.builder(
           itemCount: _quizzes.length,
           itemBuilder: (context, index) => QuizListItem(_quizzes[index]),
         ),
