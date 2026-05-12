@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
 import 'package:quiz_app/question_list_item.dart';
 import 'package:quiz_app/data/quiz.dart';
-import 'package:quiz_app/take_quiz_view.dart';
-import 'package:quiz_app/quiz_attempt_view.dart';
-
-import 'package:provider/provider.dart';
 
 class QuizView extends StatefulWidget {
   final Quiz quiz;
@@ -98,16 +96,7 @@ class _QuizViewState extends State<QuizView> {
                         subtitle: Text(
                           'Time to Complete: ${attempt.timeToComplete} seconds. $correct/$total correct',
                         ),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (BuildContext context) {
-                                return QuizAttemptView(attempt);
-                              },
-                            ),
-                          );
-                        }, //TODO: Add navigation here to attempt details!,
+                        onTap: () => context.push('/quiz-attempt', extra: attempt),
                       );
                     }, childCount: _attempts.length),
                   ),
@@ -115,17 +104,11 @@ class _QuizViewState extends State<QuizView> {
           ],
         ),
       ),
-      //TODO: Need to update to use router and integrate with FLOOR here.
       floatingActionButton: FloatingActionButton.extended(
         onPressed: widget.quiz.id == null
             ? null
             : () async {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => TakeQuizView(quiz: widget.quiz),
-                  ),
-                );
+                await context.push('/take-quiz', extra: widget.quiz);
                 if (mounted) _loadAttempts();
               },
         icon: const Icon(Icons.play_arrow),

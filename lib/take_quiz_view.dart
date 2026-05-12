@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:quiz_app/data/question_attempt.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/data/quiz_attempt.dart';
@@ -91,11 +92,7 @@ class _TakeQuizViewState extends State<TakeQuizView> {
         // TODO: Do we show how long the user took to answer or just save it?
         actions: [
           TextButton(
-            onPressed: () {
-              //TODO: NAvigator
-              Navigator.pop(context);
-              Navigator.pop(context);
-            },
+            onPressed: () => context.go('/'),
             child: const Text('Back To Quiz List'),
           ),
         ],

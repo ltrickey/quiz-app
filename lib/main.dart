@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_app/data/database.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
-import 'package:quiz_app/go_router.dart';
+import 'package:quiz_app/router.dart';
 import 'package:provider/provider.dart';
 
 void main() async {

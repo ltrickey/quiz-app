@@ -7,10 +7,12 @@ import 'package:quiz_app/data/question_attempt.dart';
 class TakeQuizQuestion extends StatefulWidget {
   final Question question;
   final void Function(QuestionAttempt result) onAnswered;
+  final Random? random;
 
   const TakeQuizQuestion({
     required this.question,
     required this.onAnswered,
+    this.random,
     super.key,
   });
 
@@ -26,9 +28,10 @@ class _TakeQuizQuestionState extends State<TakeQuizQuestion> {
   @override
   void initState() {
     super.initState();
+    final rng = widget.random ?? Random();
     shuffledAnswers = List.of(widget.question.wrongAnswers);
-    shuffledAnswers.shuffle(); //actually shuffle answers
-    correctIndex = Random().nextInt(shuffledAnswers.length + 1);
+    shuffledAnswers.shuffle(rng);
+    correctIndex = rng.nextInt(shuffledAnswers.length + 1);
     shuffledAnswers.insert(correctIndex, widget.question.rightAnswer);
   }
 

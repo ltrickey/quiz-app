@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:quiz_app/data/question.dart';
 
 class QuestionBuilder extends StatefulWidget {
@@ -43,7 +44,7 @@ class _QuestionBuilderState extends State<QuestionBuilder> {
       wrongAnswers,
       _rightAnswerController.text,
     ));
-    Navigator.pop(context);
+    context.pop();
   }
 
   @override
@@ -85,7 +86,7 @@ class _QuestionBuilderState extends State<QuestionBuilder> {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
           child: const Text('Cancel'),
         ),
         ElevatedButton(

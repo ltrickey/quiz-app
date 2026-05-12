@@ -1,8 +1,8 @@
 //MyQuizes - needs to show list of quizes.  Stateful
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:quiz_app/data/quiz.dart';
-import 'package:quiz_app/quiz_builder.dart';
 import 'package:quiz_app/quiz_list_item.dart';
 import 'data/quiz_repository.dart';
 
@@ -30,15 +30,13 @@ class _MyQuizzesState extends State<MyQuizzes> {
 
   void _openQuizBuilder() async {
     final repo = context.read<QuizRepository>();
-    final quiz = await Navigator.push<Quiz>(
-      context,
-      MaterialPageRoute(builder: (_) => const QuizBuilder()),
-    );
+    final quiz = await context.push<Quiz>('/quiz-builder');
     if (quiz != null && mounted) {
       await repo.save(quiz);
       await _loadQuizzes();
     }
   }
+
 
   @override
   Widget build(BuildContext context) {

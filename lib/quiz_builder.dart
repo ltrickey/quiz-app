@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:quiz_app/data/question.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/question_builder.dart';
@@ -59,7 +60,7 @@ class _QuizBuilderState extends State<QuizBuilder> {
   void _saveQuiz() {
     if (!_canSave) return;
     final quiz = _buildQuiz();
-    Navigator.pop(context, quiz); // return quiz to caller
+    context.pop(quiz); // return quiz to caller
   }
 
   @override
