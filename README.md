@@ -33,10 +33,8 @@ flutter run
 Or run directly from Android Studio by opening the project and pressing the green play button.
 
 ## Testing
-**Note: not yet implemented**
+Run all tests:
 ```bash
 flutter test
 ```
-
-> **Note:** Quiz data is not persisted between sessions. Any quizzes created will be lost on app restart.
-
+Download app and you should be able to add a new quiz with optional timer.  Data should persist.
