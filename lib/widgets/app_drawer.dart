@@ -95,6 +95,7 @@ class AppDrawer extends StatelessWidget {
       context: context,
       builder: (ctx) {
         String? errorMsg;
+        bool loading = false;
         return StatefulBuilder(
           builder: (ctx, setState) => AlertDialog(
             title: Text(isSignUp ? 'Sign Up' : 'Sign In'),
@@ -123,25 +124,49 @@ class AppDrawer extends StatelessWidget {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(ctx),
+                onPressed: loading ? null : () => Navigator.pop(ctx),
                 child: const Text('Cancel'),
               ),
               TextButton(
-                child: Text(isSignUp ? 'Sign Up' : 'Sign In'),
-                onPressed: () async {
-                  try {
-                    if (isSignUp) {
-                      await auth.signUp(
-                          emailCtrl.text.trim(), passwordCtrl.text);
-                    } else {
-                      await auth.signIn(
-                          emailCtrl.text.trim(), passwordCtrl.text);
-                    }
-                    if (ctx.mounted) Navigator.pop(ctx);
-                  } on FirebaseAuthException catch (e) {
-                    if (ctx.mounted) setState(() => errorMsg = e.message);
-                  }
-                },
+                onPressed: loading
+                    ? null
+                    : () async {
+                        setState(() {
+                          loading = true;
+                          errorMsg = null;
+                        });
+                        try {
+                          if (isSignUp) {
+                            await auth.signUp(
+                                emailCtrl.text.trim(), passwordCtrl.text);
+                          } else {
+                            await auth.signIn(
+                                emailCtrl.text.trim(), passwordCtrl.text);
+                          }
+                          if (ctx.mounted) Navigator.pop(ctx);
+                        } on FirebaseAuthException catch (e) {
+                          if (ctx.mounted) {
+                            setState(() {
+                              errorMsg = e.message ?? 'Authentication error';
+                              loading = false;
+                            });
+                          }
+                        } catch (e) {
+                          if (ctx.mounted) {
+                            setState(() {
+                              errorMsg = e.toString();
+                              loading = false;
+                            });
+                          }
+                        }
+                      },
+                child: loading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(isSignUp ? 'Sign Up' : 'Sign In'),
               ),
             ],
           ),

@@ -49,6 +49,10 @@ dataconnect/.dataconnect/
 
 #Firebase Client Credentials
 .firebaserc
+firebase.json
+
+# Local environment overrides (contains your dev machine IP)
+local.env
 
 #Claude session state
 .agents

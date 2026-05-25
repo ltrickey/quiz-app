@@ -19,8 +19,12 @@ void main() async {
     ),
   );
 
-  // Point auth at the local emulator (port matches firebase.json)
-  await FirebaseAuth.instance.useAuthEmulator('localhost', 9099);
+  // Point auth at the local emulator (port matches firebase.json).
+  // Override EMULATOR_HOST when testing on a physical device:
+  //   flutter run --dart-define-from-file=local.env
+  const emulatorHost =
+      String.fromEnvironment('EMULATOR_HOST', defaultValue: 'localhost');
+  await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
 
   final database = await AppDatabase.getInstance();
   final repository = FloorQuizRepository(database);
