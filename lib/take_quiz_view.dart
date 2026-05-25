@@ -6,6 +6,7 @@ import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
 import 'package:quiz_app/take_quiz_question.dart';
+import 'package:quiz_app/widgets/quiz_scaffold.dart';
 import 'package:provider/provider.dart';
 
 const int maxInteger = 0x7FFFFFFFFFFFFFFF;
@@ -105,11 +106,9 @@ class _TakeQuizViewState extends State<TakeQuizView> {
     final canSubmit = numAnswered > 0;
     final timerLow = remainingSeconds != null && remainingSeconds! <= 30;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          '${widget.quiz.title} — $numAnswered/${widget.quiz.questions.length} answered',
-        ),
+    return QuizScaffold(
+      title: Text(
+        '${widget.quiz.title} — $numAnswered/${widget.quiz.questions.length} answered',
       ),
       body: SafeArea(
         child: Column(

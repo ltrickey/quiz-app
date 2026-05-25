@@ -1,0 +1,152 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:quiz_app/data/auth_notifier.dart';
+import 'package:quiz_app/data/quiz.dart';
+import 'package:quiz_app/data/quiz_repository.dart';
+
+class AppDrawer extends StatelessWidget {
+  const AppDrawer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthNotifier>();
+
+    return Drawer(
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text('Quiz App',
+                  style: Theme.of(context).textTheme.headlineSmall),
+            ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.quiz),
+              title: const Text('My Quizzes'),
+              onTap: () {
+                Navigator.pop(context);
+                context.go('/');
+              },
+            ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.add),
+              title: const Text('New Quiz'),
+              onTap: () async {
+                final repo = context.read<QuizRepository>();
+                Navigator.pop(context);
+                final quiz = await context.push<Quiz>('/quiz-builder');
+                if (quiz != null && context.mounted) {
+                  await repo.save(quiz);
+                  if (context.mounted) context.go('/');
+                }
+              },
+            ),
+            const Divider(),
+            if (auth.isSignedIn) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Text(auth.user!.email ?? '',
+                    style: Theme.of(context).textTheme.bodyMedium),
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.logout),
+                title: const Text('Sign Out'),
+                onTap: () {
+                  auth.signOut();
+                  Navigator.pop(context);
+                },
+              ),
+            ] else ...[
+              ListTile(
+                leading: const Icon(Icons.login),
+                title: const Text('Sign In'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _showAuthDialog(context, isSignUp: false);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.person_add),
+                title: const Text('Sign Up'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _showAuthDialog(context, isSignUp: true);
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAuthDialog(BuildContext context, {required bool isSignUp}) {
+    final emailCtrl = TextEditingController();
+    final passwordCtrl = TextEditingController();
+    final auth = context.read<AuthNotifier>();
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        String? errorMsg;
+        return StatefulBuilder(
+          builder: (ctx, setState) => AlertDialog(
+            title: Text(isSignUp ? 'Sign Up' : 'Sign In'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: emailCtrl,
+                  decoration: const InputDecoration(labelText: 'Email'),
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                ),
+                TextField(
+                  controller: passwordCtrl,
+                  decoration: const InputDecoration(labelText: 'Password'),
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.password],
+                ),
+                if (errorMsg != null) ...[
+                  const SizedBox(height: 8),
+                  Text(errorMsg!,
+                      style:
+                          const TextStyle(color: Colors.red, fontSize: 12)),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                child: Text(isSignUp ? 'Sign Up' : 'Sign In'),
+                onPressed: () async {
+                  try {
+                    if (isSignUp) {
+                      await auth.signUp(
+                          emailCtrl.text.trim(), passwordCtrl.text);
+                    } else {
+                      await auth.signIn(
+                          emailCtrl.text.trim(), passwordCtrl.text);
+                    }
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  } on FirebaseAuthException catch (e) {
+                    if (ctx.mounted) setState(() => errorMsg = e.message);
+                  }
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

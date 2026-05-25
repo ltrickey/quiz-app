@@ -7,10 +7,9 @@ import 'package:quiz_app/quiz_builder.dart';
 import 'package:quiz_app/quiz_view.dart';
 import 'package:quiz_app/take_quiz_view.dart';
 
-// GoRouter configuration
 final _router = GoRouter(
   routes: [
-    GoRoute(path: '/', builder: (context, state) => MyQuizzes()),
+    GoRoute(path: '/', builder: (context, state) => const MyQuizzes()),
     GoRoute(
       path: '/take-quiz',
       builder: (context, state) => TakeQuizView(quiz: state.extra as Quiz),

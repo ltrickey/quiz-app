@@ -1,4 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:quiz_app/data/auth_notifier.dart';
 import 'package:quiz_app/data/database.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
 import 'package:quiz_app/router.dart';
@@ -6,11 +9,28 @@ import 'package:provider/provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: const FirebaseOptions(
+      apiKey: 'local',
+      appId: 'local',
+      messagingSenderId: 'local',
+      projectId: 'local',
+    ),
+  );
+
+  // Point auth at the local emulator (port matches firebase.json)
+  await FirebaseAuth.instance.useAuthEmulator('localhost', 9099);
+
   final database = await AppDatabase.getInstance();
   final repository = FloorQuizRepository(database);
+
   runApp(
-    Provider<QuizRepository>(
-      create: (_) => repository,
+    MultiProvider(
+      providers: [
+        Provider<QuizRepository>(create: (_) => repository),
+        ChangeNotifierProvider(create: (_) => AuthNotifier()),
+      ],
       child: const MyApp(),
     ),
   );
@@ -19,7 +39,6 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
@@ -31,4 +50,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-

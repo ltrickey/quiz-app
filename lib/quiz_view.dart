@@ -5,6 +5,7 @@ import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
 import 'package:quiz_app/question_list_item.dart';
 import 'package:quiz_app/data/quiz.dart';
+import 'package:quiz_app/widgets/quiz_scaffold.dart';
 
 class QuizView extends StatefulWidget {
   final Quiz quiz;
@@ -33,19 +34,26 @@ class _QuizViewState extends State<QuizView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.quiz.title),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.edit),
-            tooltip: 'Edit Quiz - Not yet implemented',
-            onPressed: () {
-              //TODO: implement Navigator.push to EDIT this quiz using quiz builder
-            },
-          ),
-        ],
-        actionsPadding: EdgeInsets.all(2),
+    return QuizScaffold(
+      title: Text(widget.quiz.title),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.edit),
+          tooltip: 'Edit Quiz - Not yet implemented',
+          onPressed: () {},
+        ),
+      ],
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: widget.quiz.id == null
+            ? null
+            : () async {
+                await context.push('/take-quiz', extra: widget.quiz);
+                if (mounted) _loadAttempts();
+              },
+        icon: const Icon(Icons.play_arrow),
+        label: Text(
+          widget.quiz.id == null ? 'Save quiz to take it' : 'Take Quiz',
+        ),
       ),
       body: SafeArea(
         child: CustomScrollView(
@@ -85,9 +93,8 @@ class _QuizViewState extends State<QuizView> {
                 : SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final attempt = _attempts[index];
-                      final correct = attempt.answers
-                          .where((a) => a.correct)
-                          .length;
+                      final correct =
+                          attempt.answers.where((a) => a.correct).length;
                       final total = attempt.answers.length;
                       return ListTile(
                         title: Text(
@@ -96,24 +103,13 @@ class _QuizViewState extends State<QuizView> {
                         subtitle: Text(
                           'Time to Complete: ${attempt.timeToComplete} seconds. $correct/$total correct',
                         ),
-                        onTap: () => context.push('/quiz-attempt', extra: attempt),
+                        onTap: () =>
+                            context.push('/quiz-attempt', extra: attempt),
                       );
                     }, childCount: _attempts.length),
                   ),
             const SliverToBoxAdapter(child: SizedBox(height: 80)),
           ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: widget.quiz.id == null
-            ? null
-            : () async {
-                await context.push('/take-quiz', extra: widget.quiz);
-                if (mounted) _loadAttempts();
-              },
-        icon: const Icon(Icons.play_arrow),
-        label: Text(
-          widget.quiz.id == null ? 'Save quiz to take it' : 'Take Quiz',
         ),
       ),
     );

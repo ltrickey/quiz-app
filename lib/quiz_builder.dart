@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:quiz_app/data/question.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/question_builder.dart';
+import 'package:quiz_app/widgets/quiz_scaffold.dart';
 
 class QuizBuilder extends StatefulWidget {
   const QuizBuilder({super.key});
@@ -65,8 +66,8 @@ class _QuizBuilderState extends State<QuizBuilder> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('New Quiz')),
+    return QuizScaffold(
+      title: const Text('New Quiz'),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),

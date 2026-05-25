@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/question_attempt_list_item.dart';
+import 'package:quiz_app/widgets/quiz_scaffold.dart';
 
 class QuizAttemptView extends StatelessWidget {
   final QuizAttempt attempt;
@@ -14,8 +15,8 @@ class QuizAttemptView extends StatelessWidget {
     final formattedDt =
         '${dt.month}/${dt.day}/${dt.year} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
 
-    return Scaffold(
-      appBar: AppBar(title: Text(formattedDt)),
+    return QuizScaffold(
+      title: Text(formattedDt),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
