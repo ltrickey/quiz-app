@@ -1,0 +1,23 @@
+mutation CreateQuiz($title: String!, $description: String!, $quizTime: Int) @auth(level: USER) {
+  quiz_insert(data: { title: $title, description: $description, quizTime: $quizTime })
+}
+
+mutation CreateQuestion($quizId: UUID!, $prompt: String!, $rightAnswer: String!, $wrongAnswers: [String!]!) @auth(level: USER) {
+  question_insert(data: { quizId: $quizId, prompt: $prompt, rightAnswer: $rightAnswer, wrongAnswers: $wrongAnswers })
+}
+
+# userId is set server-side from auth.uid — the client does not supply it.
+mutation CreateQuizAttempt($quizId: UUID!, $finishTime: Timestamp!, $secondsToFinish: Int!, $numCorrect: Int!, $numTotal: Int!) @auth(level: USER) {
+  quizAttempt_insert(data: {
+    quizId: $quizId
+    userId_expr: "auth.uid"
+    finishTime: $finishTime
+    secondsToFinish: $secondsToFinish
+    numCorrect: $numCorrect
+    numTotal: $numTotal
+  })
+}
+
+mutation CreateQuestionAttempt($quizAttemptId: UUID!, $prompt: String!, $correct: Boolean!) @auth(level: USER) {
+  questionAttempt_insert(data: { quizAttemptId: $quizAttemptId, prompt: $prompt, correct: $correct })
+}

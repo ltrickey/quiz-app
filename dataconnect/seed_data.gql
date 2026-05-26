@@ -1,0 +1,28 @@
+mutation @transaction {
+  quiz_insertMany(
+    data: [
+      {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        title: "General Knowledge",
+        description: "A quick general knowledge quiz.",
+        quizTime: 60
+      }
+    ]
+  )
+  question_insertMany(
+    data: [
+      {
+        quizId: "550e8400-e29b-41d4-a716-446655440000",
+        prompt: "What is the capital of France?",
+        rightAnswer: "Paris",
+        wrongAnswers: ["London", "Berlin", "Madrid"]
+      },
+      {
+        quizId: "550e8400-e29b-41d4-a716-446655440000",
+        prompt: "How many sides does a hexagon have?",
+        rightAnswer: "6",
+        wrongAnswers: ["5", "7", "8"]
+      }
+    ]
+  )
+}

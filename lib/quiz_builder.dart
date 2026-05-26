@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:quiz_app/data/auth_notifier.dart';
 import 'package:quiz_app/data/question.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/question_builder.dart';
@@ -17,6 +19,7 @@ class _QuizBuilderState extends State<QuizBuilder> {
   final _descriptionController = TextEditingController();
   final _timerController = TextEditingController();
   final _questions = <Question>[];
+  bool _saveToCloud = false;
 
   @override
   void dispose() {
@@ -40,16 +43,16 @@ class _QuizBuilderState extends State<QuizBuilder> {
       _titleController.text,
       _descriptionController.text,
       List.unmodifiable(_questions),
-      int.tryParse(_timerController.text)
+      int.tryParse(_timerController.text),
     );
   }
 
   bool get _canSave {
     final timerVal = int.tryParse(_timerController.text);
-    final timerOk = _timerController.text.isEmpty || (timerVal != null && timerVal <= 300);
+    final timerOk =
+        _timerController.text.isEmpty || (timerVal != null && timerVal <= 300);
     return timerOk && _titleController.text.isNotEmpty && _questions.isNotEmpty;
   }
-
 
   void _openAddQuestionDialog() {
     showDialog(
@@ -60,8 +63,7 @@ class _QuizBuilderState extends State<QuizBuilder> {
 
   void _saveQuiz() {
     if (!_canSave) return;
-    final quiz = _buildQuiz();
-    context.pop(quiz); // return quiz to caller
+    context.pop((_buildQuiz(), _saveToCloud));
   }
 
   @override
@@ -127,20 +129,34 @@ class _QuizBuilderState extends State<QuizBuilder> {
               // Question list
               Expanded(
                 child: _questions.isEmpty
-                    ? const Center(child: Text('No questions yet. Add one above.'))
+                    ? const Center(
+                        child: Text('No questions yet. Add one above.'),
+                      )
                     : ListView.builder(
-                  itemCount: _questions.length,
-                  itemBuilder: (context, index) => ListTile(
-                    title: Text(_questions[index].prompt),
-                    subtitle: Text('${_questions[index].wrongAnswers.length + 1} answers'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _removeQuestion(index),
-                    ),
-                  ),
-                ),
+                        itemCount: _questions.length,
+                        itemBuilder: (context, index) => ListTile(
+                          title: Text(_questions[index].prompt),
+                          subtitle: Text(
+                            '${_questions[index].wrongAnswers.length + 1} answers',
+                          ),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => _removeQuestion(index),
+                          ),
+                        ),
+                      ),
               ),
-              // Submit button
+              if (context.watch<AuthNotifier>().isSignedIn) ...[
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  title: Text(_saveToCloud ? 'Save to Cloud' : 'Save Locally'),
+                  secondary: Icon(_saveToCloud ? Icons.cloud : Icons.storage),
+                  value: _saveToCloud,
+                  onChanged: (v) => setState(() => _saveToCloud = v),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ],
+              const SizedBox(height: 8),
               ElevatedButton(
                 onPressed: _canSave ? _saveQuiz : null,
                 child: const Text('Save Quiz'),

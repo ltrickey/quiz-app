@@ -14,7 +14,7 @@ class QuizAttempt {
   final int timeToComplete; // in seconds, how long it took the user to complete
   // for each question - Right/Wrong
   final List<QuestionAttempt> answers;
-  final int quizId;
+  final String quizId;
 
   QuizAttempt({
     required this.completed,

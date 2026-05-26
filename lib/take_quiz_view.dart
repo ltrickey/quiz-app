@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:quiz_app/data/data_connect_quiz_repository.dart';
 import 'package:quiz_app/data/question_attempt.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/data/quiz_attempt.dart';
@@ -24,13 +25,11 @@ class _TakeQuizViewState extends State<TakeQuizView> {
   int numCorrect = 0;
   late Timer _timer;
   int? remainingSeconds;
-  late QuizRepository repo;
   final List<QuestionAttempt> _results = [];
 
   @override
   void initState() {
     super.initState();
-    _loadQuizRepo(); // load repo so we can save changes when done.
     if (widget.quiz.quizTime != null) {
       remainingSeconds = widget.quiz.quizTime;
     } else {
@@ -54,10 +53,6 @@ class _TakeQuizViewState extends State<TakeQuizView> {
     super.dispose();
   }
 
-  Future<void> _loadQuizRepo() async {
-    repo = context.read<QuizRepository>();
-  }
-
   void _onAnswered(QuestionAttempt result) {
     ///callback function to set sate here tracking answered and correct questions
     ///passed through to child Widgets so they can update shared state,
@@ -73,14 +68,17 @@ class _TakeQuizViewState extends State<TakeQuizView> {
     _timer.cancel();
     final timeToComplete =
         (widget.quiz.quizTime ?? maxInteger) - remainingSeconds!;
-    repo.saveAttempt(
-      QuizAttempt(
-        quizId: widget.quiz.id ?? 0,
-        completed: DateTime.now(),
-        timeToComplete: timeToComplete,
-        answers: _results,
-      ),
+    final attempt = QuizAttempt(
+      quizId: widget.quiz.id ?? '',
+      completed: DateTime.now(),
+      timeToComplete: timeToComplete,
+      answers: _results,
     );
+    if (widget.quiz.isCloud) {
+      context.read<DataConnectQuizRepository>().saveAttempt(attempt);
+    } else {
+      context.read<QuizRepository>().saveAttempt(attempt);
+    }
     showDialog(
       context: context,
       barrierDismissible: false,

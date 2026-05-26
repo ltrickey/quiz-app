@@ -12,10 +12,10 @@ import 'package:quiz_app/data/entity/quiz_entity.dart';
 abstract class QuizRepository {
   // Abstract Class to make testing easier
   Future<List<Quiz>> getAll();
-  Future<Quiz?> getById(int id);
+  Future<Quiz?> getById(String id);
   Future<void> save(Quiz quiz);
   Future<void> saveAttempt(QuizAttempt attempt);
-  Future<List<QuizAttempt>> getAttemptsForQuiz(int quizId);
+  Future<List<QuizAttempt>> getAttemptsForQuiz(String quizId);
 }
 
 class FloorQuizRepository implements QuizRepository {
@@ -32,7 +32,7 @@ class FloorQuizRepository implements QuizRepository {
     entity.description,
     questions.map(_questionToDomain).toList(),
     entity.quizTime,
-    entity.id,
+    entity.id?.toString(),
     entity.createdAt,
   );
 
@@ -64,7 +64,7 @@ class FloorQuizRepository implements QuizRepository {
     QuizAttemptEntity entity,
     List<QuestionAttemptEntity> questionAttempts,
   ) => QuizAttempt(
-    quizId: entity.quizId,
+    quizId: entity.quizId.toString(),
     completed: entity.finishTime,
     timeToComplete: entity.secondsToFinish,
     answers: questionAttempts.map(_questionAttemptToDomain).toList(),
@@ -72,7 +72,7 @@ class FloorQuizRepository implements QuizRepository {
 
   QuizAttemptEntity _attemptFromDomain(QuizAttempt attempt) => QuizAttemptEntity(
     id: null,
-    quizId: attempt.quizId,
+    quizId: int.parse(attempt.quizId),
     finishTime: attempt.completed,
     secondsToFinish: attempt.timeToComplete,
     numCorrect: attempt.answers.where((q) => q.correct).length,
@@ -97,8 +97,8 @@ class FloorQuizRepository implements QuizRepository {
   // --- Repository methods ---
 
   @override
-  Future<Quiz?> getById(int id) async {
-    final quizEntity = await _db.quizDao.getQuizById(id);
+  Future<Quiz?> getById(String id) async {
+    final quizEntity = await _db.quizDao.getQuizById(int.parse(id));
     if (quizEntity == null) return null;
     final questions = await _db.questionDao.getQuestionsForQuiz(quizEntity.id!);
     return _quizToDomain(quizEntity, questions);
@@ -128,8 +128,8 @@ class FloorQuizRepository implements QuizRepository {
   );
 
   @override
-  Future<List<QuizAttempt>> getAttemptsForQuiz(int quizId) async {
-    final attemptEntities = await _db.quizAttemptDao.getAttemptsForQuiz(quizId);
+  Future<List<QuizAttempt>> getAttemptsForQuiz(String quizId) async {
+    final attemptEntities = await _db.quizAttemptDao.getAttemptsForQuiz(int.parse(quizId));
     return Future.wait(attemptEntities.map((ae) async {
       final questions = await _db.questionAttemptDao.getQuestionsForAttempt(ae.id!);
       return _attemptToDomain(ae, questions);

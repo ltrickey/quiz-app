@@ -1,0 +1,30 @@
+type Quiz @table {
+  # id: UUID is auto-added by Data Connect
+  title: String!
+  description: String!
+  quizTime: Int
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type Question @table {
+  quiz: Quiz!
+  prompt: String!
+  rightAnswer: String!
+  wrongAnswers: [String!]!
+}
+
+type QuizAttempt @table {
+  quiz: Quiz!
+  # userId is set server-side from the authenticated user's UID
+  userId: String! @default(expr: "auth.uid")
+  finishTime: Timestamp!
+  secondsToFinish: Int!
+  numCorrect: Int!
+  numTotal: Int!
+}
+
+type QuestionAttempt @table {
+  quizAttempt: QuizAttempt!
+  prompt: String!
+  correct: Boolean!
+}

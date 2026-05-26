@@ -1,0 +1,52 @@
+query ListQuizzes @auth(level: PUBLIC, insecureReason: "Quizzes are readable by anyone in this app.") {
+  quizzes(orderBy: [{ createdAt: DESC }]) {
+    id
+    title
+    description
+    quizTime
+    createdAt
+    questions: questions_on_quiz {
+      id
+      prompt
+      rightAnswer
+      wrongAnswers
+    }
+  }
+}
+
+query GetQuiz($id: UUID!) @auth(level: PUBLIC, insecureReason: "Quizzes are readable by anyone in this app.") {
+  quiz(id: $id) {
+    id
+    title
+    description
+    quizTime
+    createdAt
+    questions: questions_on_quiz {
+      id
+      prompt
+      rightAnswer
+      wrongAnswers
+    }
+  }
+}
+
+# Only returns attempts belonging to the currently authenticated user.
+query GetAttemptsForQuiz($quizId: UUID!) @auth(level: USER) {
+  quizAttempts(
+    where: {
+      quizId: { eq: $quizId }
+      userId: { eq_expr: "auth.uid" }
+    }
+    orderBy: [{ finishTime: DESC }]
+  ) {
+    id
+    finishTime
+    secondsToFinish
+    numCorrect
+    numTotal
+    questionAttempts: questionAttempts_on_quizAttempt {
+      prompt
+      correct
+    }
+  }
+}

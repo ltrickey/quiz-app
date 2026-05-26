@@ -54,5 +54,6 @@ firebase.json
 # Local environment overrides (contains your dev machine IP)
 local.env
 
-#Claude session state
+# AI/agent session state
 .agents
+skills-lock.json

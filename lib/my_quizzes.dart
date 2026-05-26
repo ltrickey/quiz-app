@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:quiz_app/data/auth_notifier.dart';
+import 'package:quiz_app/data/data_connect_quiz_repository.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/quiz_list_item.dart';
 import 'package:quiz_app/widgets/quiz_scaffold.dart';
@@ -40,27 +42,47 @@ class _MyQuizzesState extends State<MyQuizzes> {
   }
 
   Future<void> _loadQuizzes() async {
-    final repo = context.read<QuizRepository>();
-    final quizzes = await repo.getAll();
-    if (mounted) setState(() => _quizzes = quizzes);
-  }
+    final localRepo = context.read<QuizRepository>();
+    final auth = context.read<AuthNotifier>();
+    final localQuizzes = await localRepo.getAll();
 
-  void _openQuizBuilder() async {
-    final repo = context.read<QuizRepository>();
-    final quiz = await context.push<Quiz>('/quiz-builder');
-    if (quiz != null && mounted) {
-      try {
-        await repo.save(quiz);
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to save quiz: $e')),
-          );
-        }
-      }
+    if (!auth.isSignedIn || !mounted) {
+      if (mounted) setState(() => _quizzes = localQuizzes);
+      return;
+    }
+
+    try {
+      final remoteRepo = context.read<DataConnectQuizRepository>();
+      final remoteQuizzes = await remoteRepo.getAll();
+      if (mounted) setState(() => _quizzes = [...remoteQuizzes, ...localQuizzes]);
+    } catch (_) {
+      if (mounted) setState(() => _quizzes = localQuizzes);
     }
   }
 
+  void _openQuizBuilder() async {
+    final localRepo = context.read<QuizRepository>();
+    final remoteRepo = context.read<DataConnectQuizRepository>();
+
+    final result = await context.push<(Quiz, bool)>('/quiz-builder');
+    if (result == null || !mounted) return;
+    final (quiz, saveToCloud) = result;
+
+    try {
+      if (saveToCloud) {
+        await remoteRepo.save(quiz);
+      } else {
+        await localRepo.save(quiz);
+      }
+      if (mounted) _loadQuizzes();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save quiz: $e')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

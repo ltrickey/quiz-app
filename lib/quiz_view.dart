@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:quiz_app/data/data_connect_quiz_repository.dart';
 import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
 import 'package:quiz_app/question_list_item.dart';
@@ -27,9 +28,13 @@ class _QuizViewState extends State<QuizView> {
 
   Future<void> _loadAttempts() async {
     if (widget.quiz.id == null) return;
-    final repo = context.read<QuizRepository>();
-    final attempts = await repo.getAttemptsForQuiz(widget.quiz.id!);
-    setState(() => _attempts = attempts);
+    final List<QuizAttempt> attempts;
+    if (widget.quiz.isCloud) {
+      attempts = await context.read<DataConnectQuizRepository>().getAttemptsForQuiz(widget.quiz.id!);
+    } else {
+      attempts = await context.read<QuizRepository>().getAttemptsForQuiz(widget.quiz.id!);
+    }
+    if (mounted) setState(() => _attempts = attempts);
   }
 
   @override

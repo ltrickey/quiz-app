@@ -2,8 +2,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:quiz_app/data/auth_notifier.dart';
+import 'package:quiz_app/data/data_connect_quiz_repository.dart';
 import 'package:quiz_app/data/database.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
+import 'package:quiz_app/dataconnect_generated/generated.dart';
 import 'package:quiz_app/router.dart';
 import 'package:provider/provider.dart';
 
@@ -26,13 +28,19 @@ void main() async {
       String.fromEnvironment('EMULATOR_HOST', defaultValue: 'localhost');
   await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
 
+  // Point Data Connect at the local emulator (port 9399 from firebase.json).
+  final connector = QuizConnector.instance;
+  connector.dataConnect.useDataConnectEmulator(emulatorHost, 9399);
+
   final database = await AppDatabase.getInstance();
-  final repository = FloorQuizRepository(database);
+  final localRepo = FloorQuizRepository(database);
+  final remoteRepo = DataConnectQuizRepository(connector);
 
   runApp(
     MultiProvider(
       providers: [
-        Provider<QuizRepository>(create: (_) => repository),
+        Provider<QuizRepository>(create: (_) => localRepo),
+        Provider<DataConnectQuizRepository>(create: (_) => remoteRepo),
         ChangeNotifierProvider(create: (_) => AuthNotifier()),
       ],
       child: const MyApp(),

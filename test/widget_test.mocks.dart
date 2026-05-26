@@ -41,7 +41,7 @@ class MockQuizRepository extends _i1.Mock implements _i2.QuizRepository {
       ) as _i3.Future<List<_i4.Quiz>>);
 
   @override
-  _i3.Future<_i4.Quiz?> getById(int? id) => (super.noSuchMethod(
+  _i3.Future<_i4.Quiz?> getById(String id) => (super.noSuchMethod(
         Invocation.method(
           #getById,
           [id],
@@ -70,7 +70,7 @@ class MockQuizRepository extends _i1.Mock implements _i2.QuizRepository {
       ) as _i3.Future<void>);
 
   @override
-  _i3.Future<List<_i5.QuizAttempt>> getAttemptsForQuiz(int? quizId) =>
+  _i3.Future<List<_i5.QuizAttempt>> getAttemptsForQuiz(String quizId) =>
       (super.noSuchMethod(
         Invocation.method(
           #getAttemptsForQuiz,

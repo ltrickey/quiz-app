@@ -9,7 +9,7 @@ class Quiz {
   final String description;
   final List<Question> questions;
   final int? quizTime; // optional number in seconds of how long quiz should last
-  final int? id; // optional id because only has ID after entered into db
+  final String? id; // optional id because only has ID after entered into db
   final DateTime? created; // only when saved in DB
   int get numQuestions => questions.length;
 

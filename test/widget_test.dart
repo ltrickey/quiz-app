@@ -246,7 +246,7 @@ void main() {
 
     final quiz = Quiz('Test Quiz', '', [
       Question('What is 2+2?', ['3', '5', '6'], '4'),
-    ], null, 1);
+    ], null, '1');
 
     await tester.pumpWidget(
       Provider<QuizRepository>(
@@ -277,17 +277,17 @@ void main() {
     final mockRepo = MockQuizRepository();
     final quiz = Quiz('My Quiz', '', [
       Question('Q', ['w1', 'w2', 'w3'], 'right'),
-    ], null, 1);
+    ], null, '1');
 
-    when(mockRepo.getAttemptsForQuiz(1)).thenAnswer((_) async => [
+    when(mockRepo.getAttemptsForQuiz('1')).thenAnswer((_) async => [
       QuizAttempt(
-        quizId: 1,
+        quizId: '1',
         completed: DateTime(2026, 5, 11, 14, 30),
         timeToComplete: 45,
         answers: [QuestionAttempt(prompt: 'Q', correct: true)],
       ),
       QuizAttempt(
-        quizId: 1,
+        quizId: '1',
         completed: DateTime(2026, 5, 10, 10, 0),
         timeToComplete: 60,
         answers: [QuestionAttempt(prompt: 'Q', correct: false)],
