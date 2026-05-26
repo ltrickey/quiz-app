@@ -166,9 +166,11 @@ ref.subscribe(...);
 ```dart
 String title = ...;
 String description = ...;
+String createdByUsername = ...;
 QuizConnector.instance.createQuiz(
   title: title,
   description: description,
+  createdByUsername: createdByUsername,
 ).execute();
 ```
 
@@ -188,6 +190,7 @@ class CreateQuizVariablesBuilder {
 QuizConnector.instance.createQuiz(
   title: title,
   description: description,
+  createdByUsername: createdByUsername,
 )
 .quizTime(quizTime)
 .execute();
@@ -207,6 +210,7 @@ class OperationResult<Data, Variables> {
 final result = await QuizConnector.instance.createQuiz(
   title: title,
   description: description,
+  createdByUsername: createdByUsername,
 );
 CreateQuizData data = result.data;
 final ref = result.ref;
@@ -218,10 +222,12 @@ An example of how to use the `Ref` object is shown below:
 ```dart
 String title = ...;
 String description = ...;
+String createdByUsername = ...;
 
 final ref = QuizConnector.instance.createQuiz(
   title: title,
   description: description,
+  createdByUsername: createdByUsername,
 ).ref();
 ref.execute();
 ```

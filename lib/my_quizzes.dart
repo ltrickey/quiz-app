@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:quiz_app/data/auth_notifier.dart';
 import 'package:quiz_app/data/data_connect_quiz_repository.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/quiz_list_item.dart';
@@ -17,7 +16,9 @@ class MyQuizzes extends StatefulWidget {
 }
 
 class _MyQuizzesState extends State<MyQuizzes> {
-  List<Quiz> _quizzes = [];
+  List<Quiz> _localQuizzes = [];
+  List<Quiz> _cloudQuizzes = [];
+  bool _cloudLoading = false;
   GoRouter? _router;
 
   @override
@@ -43,20 +44,22 @@ class _MyQuizzesState extends State<MyQuizzes> {
 
   Future<void> _loadQuizzes() async {
     final localRepo = context.read<QuizRepository>();
-    final auth = context.read<AuthNotifier>();
     final localQuizzes = await localRepo.getAll();
+    if (mounted) setState(() => _localQuizzes = localQuizzes);
 
-    if (!auth.isSignedIn || !mounted) {
-      if (mounted) setState(() => _quizzes = localQuizzes);
-      return;
-    }
-
+    if (!mounted) return;
+    setState(() => _cloudLoading = true);
     try {
       final remoteRepo = context.read<DataConnectQuizRepository>();
-      final remoteQuizzes = await remoteRepo.getAll();
-      if (mounted) setState(() => _quizzes = [...remoteQuizzes, ...localQuizzes]);
+      final cloudQuizzes = await remoteRepo.getAll();
+      if (mounted) {
+        setState(() {
+          _cloudQuizzes = cloudQuizzes;
+          _cloudLoading = false;
+        });
+      }
     } catch (_) {
-      if (mounted) setState(() => _quizzes = localQuizzes);
+      if (mounted) setState(() => _cloudLoading = false);
     }
   }
 
@@ -88,19 +91,64 @@ class _MyQuizzesState extends State<MyQuizzes> {
   Widget build(BuildContext context) {
     return QuizScaffold(
       showBackButton: false,
-      title: const Text('My Quizzes'),
+      title: const Text('Quizzes'),
       floatingActionButton: FloatingActionButton(
         onPressed: _openQuizBuilder,
         tooltip: 'Create a new Quiz',
         child: const Icon(Icons.add),
       ),
       body: SafeArea(
-        child: _quizzes.isEmpty
-            ? const Center(child: Text('No quizzes yet! Make one!'))
-            : ListView.builder(
-                itemCount: _quizzes.length,
-                itemBuilder: (context, index) => QuizListItem(_quizzes[index]),
+        child: CustomScrollView(
+          slivers: [
+            _sectionHeader('My Quizzes'),
+            if (_localQuizzes.isEmpty)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Text('No local quizzes yet. Make one!'),
+                ),
+              )
+            else
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) => QuizListItem(_localQuizzes[index]),
+                  childCount: _localQuizzes.length,
+                ),
               ),
+            _sectionHeader('Community Quizzes'),
+            if (_cloudLoading)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              )
+            else if (_cloudQuizzes.isEmpty)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Text('No community quizzes yet.'),
+                ),
+              )
+            else
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) => QuizListItem(_cloudQuizzes[index]),
+                  childCount: _cloudQuizzes.length,
+                ),
+              ),
+            const SliverToBoxAdapter(child: SizedBox(height: 80)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  SliverToBoxAdapter _sectionHeader(String title) {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_data_connect/firebase_data_connect.dart';
 import 'package:quiz_app/data/question.dart';
 import 'package:quiz_app/data/question_attempt.dart';
@@ -28,13 +29,18 @@ class DataConnectQuizRepository implements QuizRepository {
       q.quizTime,
       q.id,
       q.createdAt.toDateTime(),
+      q.createdByUsername,
     );
   }
 
   @override
   Future<void> save(Quiz quiz) async {
+    final user = FirebaseAuth.instance.currentUser!;
+    final username = (user.displayName?.isNotEmpty == true)
+        ? user.displayName!
+        : user.email ?? 'Unknown';
     final quizResult = await _connector
-        .createQuiz(title: quiz.title, description: quiz.description)
+        .createQuiz(title: quiz.title, description: quiz.description, createdByUsername: username)
         .quizTime(quiz.quizTime)
         .execute();
     final quizId = quizResult.data.quiz_insert.id;
@@ -91,6 +97,7 @@ class DataConnectQuizRepository implements QuizRepository {
         q.quizTime,
         q.id,
         q.createdAt.toDateTime(),
+        q.createdByUsername,
       );
 }
 

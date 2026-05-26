@@ -5,6 +5,7 @@ query ListQuizzes @auth(level: PUBLIC, insecureReason: "Quizzes are readable by 
     description
     quizTime
     createdAt
+    createdByUsername
     questions: questions_on_quiz {
       id
       prompt
@@ -21,6 +22,7 @@ query GetQuiz($id: UUID!) @auth(level: PUBLIC, insecureReason: "Quizzes are read
     description
     quizTime
     createdAt
+    createdByUsername
     questions: questions_on_quiz {
       id
       prompt

@@ -4,6 +4,7 @@ type Quiz @table {
   description: String!
   quizTime: Int
   createdAt: Timestamp! @default(expr: "request.time")
+  createdByUsername: String!
 }
 
 type Question @table {

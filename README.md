@@ -73,6 +73,18 @@ Your device and development machine must be on the same Wi-Fi network. Both emul
 - **Cloud storage** — sign in to save quizzes and attempts to Firebase Data Connect (PostgreSQL); cloud attempts are filtered to the signed-in user
 - **Save toggle** — when signed in, the New Quiz page shows a "Save to Cloud" toggle to choose where the quiz is stored
 
+## Testing
+
+Run all tests:
+```bash
+flutter test
+```
+
+## Emulator Debug
+If any of the sql schema changes, the Emulator may crash because of stale data.  You can clear the emulator's cached Postgres state and restart:
+
+rm -rf dataconnect/.dataconnect
+firebase emulators:start
 
 ## (optional) Persist emulator state across restarts
 
@@ -89,12 +101,3 @@ firebase emulators:start --only auth,dataconnect --import=./emulator-data --expo
 Add `emulator-data/` to `.gitignore` to avoid committing it.
 
 > **Note:** If you restart the emulator without `--import`, you must sign out and sign back in — the Flutter app caches your token locally but the emulator no longer recognizes it.
-
-
-
-## Testing
-
-Run all tests:
-```bash
-flutter test
-```

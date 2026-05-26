@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/my_quizzes.dart';
+import 'package:quiz_app/profile_screen.dart';
 import 'package:quiz_app/quiz_attempt_view.dart';
 import 'package:quiz_app/quiz_builder.dart';
 import 'package:quiz_app/quiz_view.dart';
@@ -25,6 +26,10 @@ final _router = GoRouter(
     GoRoute(
       path: '/quiz-attempt',
       builder: (context, state) => QuizAttemptView(state.extra as QuizAttempt),
+    ),
+    GoRoute(
+      path: '/profile',
+      builder: (context, state) => const ProfileScreen(),
     ),
   ],
 );

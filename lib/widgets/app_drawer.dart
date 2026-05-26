@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:quiz_app/data/auth_notifier.dart';
 import 'package:quiz_app/data/quiz.dart';
+import 'package:quiz_app/data/data_connect_quiz_repository.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -37,11 +38,15 @@ class AppDrawer extends StatelessWidget {
               leading: const Icon(Icons.add),
               title: const Text('New Quiz'),
               onTap: () async {
-                final repo = context.read<QuizRepository>();
+                final localRepo = context.read<QuizRepository>();
+                final cloudRepo = context.read<DataConnectQuizRepository>();
                 Navigator.pop(context);
-                final quiz = await context.push<Quiz>('/quiz-builder');
-                if (quiz != null && context.mounted) {
-                  await repo.save(quiz);
+                await Future<void>.delayed(Duration.zero);
+                if (!context.mounted) return;
+                final result = await context.push<(Quiz, bool)>('/quiz-builder');
+                if (result != null && context.mounted) {
+                  final (quiz, saveToCloud) = result;
+                  await (saveToCloud ? cloudRepo.save(quiz) : localRepo.save(quiz));
                   if (context.mounted) context.go('/');
                 }
               },
@@ -50,10 +55,22 @@ class AppDrawer extends StatelessWidget {
             if (auth.isSignedIn) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Text(auth.user!.email ?? '',
-                    style: Theme.of(context).textTheme.bodyMedium),
+                child: Text(
+                  auth.displayName?.isNotEmpty == true
+                      ? auth.displayName!
+                      : auth.user!.email ?? '',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               ),
               const Divider(),
+              ListTile(
+                leading: const Icon(Icons.person),
+                title: const Text('Profile'),
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/profile');
+                },
+              ),
               ListTile(
                 leading: const Icon(Icons.logout),
                 title: const Text('Sign Out'),

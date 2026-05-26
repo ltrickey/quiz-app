@@ -65,7 +65,26 @@ class _QuizViewState extends State<QuizView> {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                child: widget.quiz.createdBy == null
+                    ? Chip(
+                        avatar: const Icon(Icons.lock, size: 14),
+                        label: const Text('Private'),
+                        visualDensity: VisualDensity.compact,
+                        backgroundColor: Colors.grey.shade200,
+                      )
+                    : Chip(
+                        avatar: const Icon(Icons.person, size: 14),
+                        label: Text(widget.quiz.createdBy!),
+                        visualDensity: VisualDensity.compact,
+                        backgroundColor:
+                            Theme.of(context).colorScheme.secondaryContainer,
+                      ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: Text(
                   'Questions',
                   style: Theme.of(context).textTheme.titleMedium,

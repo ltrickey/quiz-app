@@ -26,8 +26,8 @@ part 'get_attempts_for_quiz.dart';
 class QuizConnector {
   
   
-  CreateQuizVariablesBuilder createQuiz ({required String title, required String description, }) {
-    return CreateQuizVariablesBuilder(dataConnect, title: title,description: description,);
+  CreateQuizVariablesBuilder createQuiz ({required String title, required String description, required String createdByUsername, }) {
+    return CreateQuizVariablesBuilder(dataConnect, title: title,description: description,createdByUsername: createdByUsername,);
   }
   
   

@@ -1,5 +1,5 @@
-mutation CreateQuiz($title: String!, $description: String!, $quizTime: Int) @auth(level: USER) {
-  quiz_insert(data: { title: $title, description: $description, quizTime: $quizTime })
+mutation CreateQuiz($title: String!, $description: String!, $quizTime: Int, $createdByUsername: String!) @auth(level: USER) {
+  quiz_insert(data: { title: $title, description: $description, quizTime: $quizTime, createdByUsername: $createdByUsername })
 }
 
 mutation CreateQuestion($quizId: UUID!, $prompt: String!, $rightAnswer: String!, $wrongAnswers: [String!]!) @auth(level: USER) {

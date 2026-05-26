@@ -68,101 +68,113 @@ class _QuizBuilderState extends State<QuizBuilder> {
 
   @override
   Widget build(BuildContext context) {
+    final isSignedIn = context.watch<AuthNotifier>().isSignedIn;
     return QuizScaffold(
       title: const Text('New Quiz'),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Title and description fields
-              TextField(
-                controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Quiz Title',
-                  border: OutlineInputBorder(),
-                ),
-                onChanged: (_) => setState(() {}), // refresh _canSubmit
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _timerController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: 'Optional Time Limit (in seconds)',
-                  border: const OutlineInputBorder(),
-                  errorText: () {
-                    final val = int.tryParse(_timerController.text);
-                    if (_timerController.text.isEmpty) return null;
-                    if (val == null || val > 300) return 'Max 300 seconds';
-                    return null;
-                  }(),
-                ),
-                onChanged: (_) => setState(() {}), // refresh _canSubmit
-              ),
-              const SizedBox(height: 16),
-              // Question list header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Questions (${_questions.length})',
-                    style: Theme.of(context).textTheme.titleMedium,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  TextField(
+                    controller: _titleController,
+                    decoration: const InputDecoration(
+                      labelText: 'Quiz Title',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (_) => setState(() {}),
                   ),
-                  TextButton.icon(
-                    onPressed: _openAddQuestionDialog,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add Question'),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _descriptionController,
+                    decoration: const InputDecoration(
+                      labelText: 'Description',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
-                ],
-              ),
-              const Divider(),
-              // Question list
-              Expanded(
-                child: _questions.isEmpty
-                    ? const Center(
-                        child: Text('No questions yet. Add one above.'),
-                      )
-                    : ListView.builder(
-                        itemCount: _questions.length,
-                        itemBuilder: (context, index) => ListTile(
-                          title: Text(_questions[index].prompt),
-                          subtitle: Text(
-                            '${_questions[index].wrongAnswers.length + 1} answers',
-                          ),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () => _removeQuestion(index),
-                          ),
-                        ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _timerController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Optional Time Limit (in seconds)',
+                      border: const OutlineInputBorder(),
+                      errorText: () {
+                        final val = int.tryParse(_timerController.text);
+                        if (_timerController.text.isEmpty) return null;
+                        if (val == null || val > 300) return 'Max 300 seconds';
+                        return null;
+                      }(),
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Questions (${_questions.length})',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
+                      TextButton.icon(
+                        onPressed: _openAddQuestionDialog,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add Question'),
+                      ),
+                    ],
+                  ),
+                  const Divider(),
+                ]),
               ),
-              if (context.watch<AuthNotifier>().isSignedIn) ...[
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  title: Text(_saveToCloud ? 'Save to Cloud' : 'Save Locally'),
-                  secondary: Icon(_saveToCloud ? Icons.cloud : Icons.storage),
-                  value: _saveToCloud,
-                  onChanged: (v) => setState(() => _saveToCloud = v),
-                  contentPadding: EdgeInsets.zero,
+            ),
+            if (_questions.isEmpty)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Text('No questions yet. Add one above.'),
                 ),
-              ],
-              const SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: _canSave ? _saveQuiz : null,
-                child: const Text('Save Quiz'),
+              )
+            else
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) => ListTile(
+                    title: Text(_questions[index].prompt),
+                    subtitle: Text(
+                      '${_questions[index].wrongAnswers.length + 1} answers',
+                    ),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _removeQuestion(index),
+                    ),
+                  ),
+                  childCount: _questions.length,
+                ),
               ),
-            ],
-          ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  if (isSignedIn) ...[
+                    SwitchListTile(
+                      title: Text(_saveToCloud ? 'Save to Cloud' : 'Save Locally'),
+                      secondary: Icon(_saveToCloud ? Icons.cloud : Icons.storage),
+                      value: _saveToCloud,
+                      onChanged: (v) => setState(() => _saveToCloud = v),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  ElevatedButton(
+                    onPressed: _canSave ? _saveQuiz : null,
+                    child: const Text('Save Quiz'),
+                  ),
+                  const SizedBox(height: 8),
+                ]),
+              ),
+            ),
+          ],
         ),
       ),
     );

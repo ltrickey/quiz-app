@@ -23,6 +23,7 @@ class ListQuizzesQuizzes {
   final String description;
   final int? quizTime;
   final Timestamp createdAt;
+  final String createdByUsername;
   final List<ListQuizzesQuizzesQuestions> questions;
   ListQuizzesQuizzes.fromJson(dynamic json):
   
@@ -31,6 +32,7 @@ class ListQuizzesQuizzes {
   description = nativeFromJson<String>(json['description']),
   quizTime = json['quizTime'] == null ? null : nativeFromJson<int>(json['quizTime']),
   createdAt = Timestamp.fromJson(json['createdAt']),
+  createdByUsername = nativeFromJson<String>(json['createdByUsername']),
   questions = (json['questions'] as List<dynamic>)
         .map((e) => ListQuizzesQuizzesQuestions.fromJson(e))
         .toList();
@@ -49,11 +51,12 @@ class ListQuizzesQuizzes {
     description == otherTyped.description && 
     quizTime == otherTyped.quizTime && 
     createdAt == otherTyped.createdAt && 
+    createdByUsername == otherTyped.createdByUsername && 
     questions == otherTyped.questions;
     
   }
   @override
-  int get hashCode => Object.hashAll([id.hashCode, title.hashCode, description.hashCode, quizTime.hashCode, createdAt.hashCode, questions.hashCode]);
+  int get hashCode => Object.hashAll([id.hashCode, title.hashCode, description.hashCode, quizTime.hashCode, createdAt.hashCode, createdByUsername.hashCode, questions.hashCode]);
   
 
   Map<String, dynamic> toJson() {
@@ -65,6 +68,7 @@ class ListQuizzesQuizzes {
       json['quizTime'] = nativeToJson<int?>(quizTime);
     }
     json['createdAt'] = createdAt.toJson();
+    json['createdByUsername'] = nativeToJson<String>(createdByUsername);
     json['questions'] = questions.map((e) => e.toJson()).toList();
     return json;
   }
@@ -75,6 +79,7 @@ class ListQuizzesQuizzes {
     required this.description,
     this.quizTime,
     required this.createdAt,
+    required this.createdByUsername,
     required this.questions,
   });
 }

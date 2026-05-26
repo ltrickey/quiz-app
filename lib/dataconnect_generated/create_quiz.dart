@@ -4,13 +4,14 @@ class CreateQuizVariablesBuilder {
   String title;
   String description;
   Optional<int> _quizTime = Optional.optional(nativeFromJson, nativeToJson);
+  String createdByUsername;
 
   final FirebaseDataConnect _dataConnect;  CreateQuizVariablesBuilder quizTime(int? t) {
    _quizTime.value = t;
    return this;
   }
 
-  CreateQuizVariablesBuilder(this._dataConnect, {required  this.title,required  this.description,});
+  CreateQuizVariablesBuilder(this._dataConnect, {required  this.title,required  this.description,required  this.createdByUsername,});
   Deserializer<CreateQuizData> dataDeserializer = (dynamic json)  => CreateQuizData.fromJson(jsonDecode(json));
   Serializer<CreateQuizVariables> varsSerializer = (CreateQuizVariables vars) => jsonEncode(vars.toJson());
   Future<OperationResult<CreateQuizData, CreateQuizVariables>> execute() {
@@ -18,7 +19,7 @@ class CreateQuizVariablesBuilder {
   }
 
   MutationRef<CreateQuizData, CreateQuizVariables> ref() {
-    CreateQuizVariables vars= CreateQuizVariables(title: title,description: description,quizTime: _quizTime,);
+    CreateQuizVariables vars= CreateQuizVariables(title: title,description: description,quizTime: _quizTime,createdByUsername: createdByUsername,);
     return _dataConnect.mutation("CreateQuiz", dataDeserializer, varsSerializer, vars);
   }
 }
@@ -96,17 +97,20 @@ class CreateQuizVariables {
   final String title;
   final String description;
   late final Optional<int>quizTime;
+  final String createdByUsername;
   @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
   CreateQuizVariables.fromJson(Map<String, dynamic> json):
   
   title = nativeFromJson<String>(json['title']),
-  description = nativeFromJson<String>(json['description']) {
+  description = nativeFromJson<String>(json['description']),
+  createdByUsername = nativeFromJson<String>(json['createdByUsername']) {
   
   
   
   
     quizTime = Optional.optional(nativeFromJson, nativeToJson);
     quizTime.value = json['quizTime'] == null ? null : nativeFromJson<int>(json['quizTime']);
+  
   
   }
   @override
@@ -121,11 +125,12 @@ class CreateQuizVariables {
     final CreateQuizVariables otherTyped = other as CreateQuizVariables;
     return title == otherTyped.title && 
     description == otherTyped.description && 
-    quizTime == otherTyped.quizTime;
+    quizTime == otherTyped.quizTime && 
+    createdByUsername == otherTyped.createdByUsername;
     
   }
   @override
-  int get hashCode => Object.hashAll([title.hashCode, description.hashCode, quizTime.hashCode]);
+  int get hashCode => Object.hashAll([title.hashCode, description.hashCode, quizTime.hashCode, createdByUsername.hashCode]);
   
 
   Map<String, dynamic> toJson() {
@@ -135,6 +140,7 @@ class CreateQuizVariables {
     if(quizTime.state == OptionalState.set) {
       json['quizTime'] = quizTime.toJson();
     }
+    json['createdByUsername'] = nativeToJson<String>(createdByUsername);
     return json;
   }
 
@@ -142,6 +148,7 @@ class CreateQuizVariables {
     required this.title,
     required this.description,
     required this.quizTime,
+    required this.createdByUsername,
   });
 }
 
