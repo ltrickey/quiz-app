@@ -64,7 +64,7 @@ class _TakeQuizViewState extends State<TakeQuizView> {
     });
   }
 
-  void _showResults() {
+  Future<void> _showResults() async {
     _timer.cancel();
     final timeToComplete =
         (widget.quiz.quizTime ?? maxInteger) - remainingSeconds!;
@@ -74,11 +74,20 @@ class _TakeQuizViewState extends State<TakeQuizView> {
       timeToComplete: timeToComplete,
       answers: _results,
     );
-    if (widget.quiz.isCloud) {
-      context.read<DataConnectQuizRepository>().saveAttempt(attempt);
-    } else {
-      context.read<QuizRepository>().saveAttempt(attempt);
+    try {
+      if (widget.quiz.isCloud) {
+        await context.read<DataConnectQuizRepository>().saveAttempt(attempt);
+      } else {
+        await context.read<QuizRepository>().saveAttempt(attempt);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save attempt: $e')),
+        );
+      }
     }
+    if (!mounted) return;
     showDialog(
       context: context,
       barrierDismissible: false,

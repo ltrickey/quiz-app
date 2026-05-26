@@ -60,7 +60,7 @@ class DataConnectQuizRepository implements QuizRepository {
     final correct = attempt.answers.where((a) => a.correct).length;
     final attemptResult = await _connector.createQuizAttempt(
       quizId: attempt.quizId,
-      finishTime: Timestamp(0, now.millisecondsSinceEpoch ~/ 1000),
+      finishTime: Timestamp(now.millisecondsSinceEpoch ~/ 1000, 0),
       secondsToFinish: attempt.timeToComplete,
       numCorrect: correct,
       numTotal: attempt.answers.length,
@@ -101,7 +101,7 @@ class DataConnectQuizRepository implements QuizRepository {
       );
 }
 
-// Distinguishes cloud quizzes (UUID string) from local quizzes (integer string).
+// Distinguishes cloud quizzes (UUID) from local quizzes (integer row ID).
 extension QuizSourceExtension on Quiz {
-  bool get isCloud => id != null && id!.length == 36 && id!.contains('-');
+  bool get isCloud => id != null && int.tryParse(id!) == null;
 }
