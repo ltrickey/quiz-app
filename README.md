@@ -24,9 +24,9 @@ flutter doctor
 ```
 All items should show `[✓]` before running the app.
 
-## Firebase Emulator Setup
+## Testing - Firebase Emulator Setup
 
-This app uses the Firebase Auth and Data Connect emulators for local development. No live Firebase project or internet connection is required to run the full feature set.
+This app uses the Firebase Auth and Data Connect emulators for local development. No live Firebase project or internet connection is required to run the full feature set.  Because of this, there is no need to have a .firebaserc file, and firebase.json only holds emulator specific data, no api keys.
 
 ### Start the emulators
 

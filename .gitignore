@@ -47,9 +47,8 @@ app.*.map.json
 # Firebase Data Connect Setup
 dataconnect/.dataconnect/
 
-#Firebase Client Credentials
+# Firebase — project alias mapping (references a real billable project)
 .firebaserc
-firebase.json
 
 # Local environment overrides (contains your dev machine IP)
 local.env
