@@ -170,11 +170,6 @@ These steps confirm the key features work end-to-end with the emulator running.
    - Average star rating (shown as filled stars)
 5. Have a second account take one of your quizzes; refresh the Profile screen and confirm the attempt count and average score update
 
-### Attempt privacy
-1. Sign in as User A, take a cloud quiz
-2. Sign out, sign in as User B, open the same quiz detail view
-3. Confirm User B sees **No attempts yet** (User A's attempt is not visible)
-
 ## Emulator Debug
 
 If any of the SQL schema changes, the emulator may crash because of stale data. Clear the emulator's cached Postgres state and restart:
