@@ -6,6 +6,7 @@
 import 'dart:async' as _i3;
 
 import 'package:mockito/mockito.dart' as _i1;
+import 'package:quiz_app/data/data_connect_quiz_repository.dart' as _i6;
 import 'package:quiz_app/data/quiz.dart' as _i4;
 import 'package:quiz_app/data/quiz_attempt.dart' as _i5;
 import 'package:quiz_app/data/quiz_repository.dart' as _i2;
@@ -41,7 +42,7 @@ class MockQuizRepository extends _i1.Mock implements _i2.QuizRepository {
       ) as _i3.Future<List<_i4.Quiz>>);
 
   @override
-  _i3.Future<_i4.Quiz?> getById(String id) => (super.noSuchMethod(
+  _i3.Future<_i4.Quiz?> getById(String? id) => (super.noSuchMethod(
         Invocation.method(
           #getById,
           [id],
@@ -70,7 +71,66 @@ class MockQuizRepository extends _i1.Mock implements _i2.QuizRepository {
       ) as _i3.Future<void>);
 
   @override
-  _i3.Future<List<_i5.QuizAttempt>> getAttemptsForQuiz(String quizId) =>
+  _i3.Future<List<_i5.QuizAttempt>> getAttemptsForQuiz(String? quizId) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getAttemptsForQuiz,
+          [quizId],
+        ),
+        returnValue:
+            _i3.Future<List<_i5.QuizAttempt>>.value(<_i5.QuizAttempt>[]),
+      ) as _i3.Future<List<_i5.QuizAttempt>>);
+}
+
+/// A class which mocks [DataConnectQuizRepository].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockDataConnectQuizRepository extends _i1.Mock
+    implements _i6.DataConnectQuizRepository {
+  MockDataConnectQuizRepository() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i3.Future<List<_i4.Quiz>> getAll() => (super.noSuchMethod(
+        Invocation.method(
+          #getAll,
+          [],
+        ),
+        returnValue: _i3.Future<List<_i4.Quiz>>.value(<_i4.Quiz>[]),
+      ) as _i3.Future<List<_i4.Quiz>>);
+
+  @override
+  _i3.Future<_i4.Quiz?> getById(String? id) => (super.noSuchMethod(
+        Invocation.method(
+          #getById,
+          [id],
+        ),
+        returnValue: _i3.Future<_i4.Quiz?>.value(),
+      ) as _i3.Future<_i4.Quiz?>);
+
+  @override
+  _i3.Future<void> save(_i4.Quiz? quiz) => (super.noSuchMethod(
+        Invocation.method(
+          #save,
+          [quiz],
+        ),
+        returnValue: _i3.Future<void>.value(),
+        returnValueForMissingStub: _i3.Future<void>.value(),
+      ) as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> saveAttempt(_i5.QuizAttempt? attempt) => (super.noSuchMethod(
+        Invocation.method(
+          #saveAttempt,
+          [attempt],
+        ),
+        returnValue: _i3.Future<void>.value(),
+        returnValueForMissingStub: _i3.Future<void>.value(),
+      ) as _i3.Future<void>);
+
+  @override
+  _i3.Future<List<_i5.QuizAttempt>> getAttemptsForQuiz(String? quizId) =>
       (super.noSuchMethod(
         Invocation.method(
           #getAttemptsForQuiz,
