@@ -2,7 +2,19 @@ mutation CreateQuiz($title: String!, $description: String!, $quizTime: Int, $cre
   quiz_insert(data: { title: $title, description: $description, quizTime: $quizTime, createdByUsername: $createdByUsername })
 }
 
-mutation CreateQuestion($quizId: UUID!, $prompt: String!, $rightAnswer: String!, $wrongAnswers: [String!]!) @auth(level: USER) {
+# Used internally for rollback when question creation fails after quiz_insert.
+# The creatorUserId filter ensures only the quiz owner can delete their own quiz.
+mutation DeleteQuiz($id: UUID!) @auth(level: USER) {
+  quiz_deleteMany(where: {
+    id: { eq: $id }
+    creatorUserId: { eq_expr: "auth.uid" }
+  })
+}
+
+# NO_ACCESS: question creation is handled server-side by the createQuizWithQuestions
+# Cloud Function, which enforces ownership and runs inside a real Postgres transaction.
+# Direct client calls are intentionally blocked.
+mutation CreateQuestion($quizId: UUID!, $prompt: String!, $rightAnswer: String!, $wrongAnswers: [String!]!) @auth(level: NO_ACCESS) {
   question_insert(data: { quizId: $quizId, prompt: $prompt, rightAnswer: $rightAnswer, wrongAnswers: $wrongAnswers })
 }
 
@@ -20,4 +32,13 @@ mutation CreateQuizAttempt($quizId: UUID!, $finishTime: Timestamp!, $secondsToFi
 
 mutation CreateQuestionAttempt($quizAttemptId: UUID!, $prompt: String!, $correct: Boolean!) @auth(level: USER) {
   questionAttempt_insert(data: { quizAttemptId: $quizAttemptId, prompt: $prompt, correct: $correct })
+}
+
+# Upserts a rating — one rating per user per quiz.
+mutation RateQuiz($quizId: UUID!, $rating: Int!) @auth(level: USER) {
+  quizRating_upsert(data: {
+    quizId: $quizId
+    userId_expr: "auth.uid"
+    rating: $rating
+  })
 }

@@ -10,6 +10,7 @@ import 'package:quiz_app/data/data_connect_quiz_repository.dart' as _i6;
 import 'package:quiz_app/data/quiz.dart' as _i4;
 import 'package:quiz_app/data/quiz_attempt.dart' as _i5;
 import 'package:quiz_app/data/quiz_repository.dart' as _i2;
+import 'package:quiz_app/data/quiz_stats.dart' as _i7;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -139,4 +140,40 @@ class MockDataConnectQuizRepository extends _i1.Mock
         returnValue:
             _i3.Future<List<_i5.QuizAttempt>>.value(<_i5.QuizAttempt>[]),
       ) as _i3.Future<List<_i5.QuizAttempt>>);
+
+  @override
+  _i3.Future<void> rateQuiz(
+    String? quizId,
+    int? rating,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #rateQuiz,
+          [
+            quizId,
+            rating,
+          ],
+        ),
+        returnValue: _i3.Future<void>.value(),
+        returnValueForMissingStub: _i3.Future<void>.value(),
+      ) as _i3.Future<void>);
+
+  @override
+  _i3.Future<int?> getMyRatingForQuiz(String? quizId) => (super.noSuchMethod(
+        Invocation.method(
+          #getMyRatingForQuiz,
+          [quizId],
+        ),
+        returnValue: _i3.Future<int?>.value(),
+      ) as _i3.Future<int?>);
+
+  @override
+  _i3.Future<List<_i7.QuizStats>> getMyPublishedQuizzes() =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getMyPublishedQuizzes,
+          [],
+        ),
+        returnValue: _i3.Future<List<_i7.QuizStats>>.value(<_i7.QuizStats>[]),
+      ) as _i3.Future<List<_i7.QuizStats>>);
 }

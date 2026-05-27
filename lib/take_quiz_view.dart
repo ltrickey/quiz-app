@@ -8,6 +8,7 @@ import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
 import 'package:quiz_app/take_quiz_question.dart';
 import 'package:quiz_app/widgets/quiz_scaffold.dart';
+import 'package:quiz_app/widgets/star_rating.dart';
 import 'package:provider/provider.dart';
 
 const int maxInteger = 0x7FFFFFFFFFFFFFFF;
@@ -88,22 +89,53 @@ class _TakeQuizViewState extends State<TakeQuizView> {
       }
     }
     if (!mounted) return;
+    final isCloud = widget.quiz.isCloud;
+    int selectedRating = 0;
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('Results'),
-        content: Text(
-          'Answered: $numAnswered/${widget.quiz.questions.length}\n'
-          'Correct: $numCorrect${numAnswered > 0 ? ' (${(numCorrect / numAnswered * 100).round()}% of answered)' : ''}',
-        ),
-        // TODO: Do we show how long the user took to answer or just save it?
-        actions: [
-          TextButton(
-            onPressed: () => context.go('/'),
-            child: const Text('Back To Quiz List'),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Results'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Answered: $numAnswered/${widget.quiz.questions.length}\n'
+                'Correct: $numCorrect${numAnswered > 0 ? ' (${(numCorrect / numAnswered * 100).round()}% of answered)' : ''}',
+              ),
+              if (isCloud) ...[
+                const SizedBox(height: 16),
+                const Text('Rate this quiz:'),
+                const SizedBox(height: 8),
+                StarRating(
+                  value: selectedRating,
+                  onRated: (rating) async {
+                    setDialogState(() => selectedRating = rating);
+                    try {
+                      await context
+                          .read<DataConnectQuizRepository>()
+                          .rateQuiz(widget.quiz.id!, rating);
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Failed to save rating: $e')),
+                        );
+                      }
+                    }
+                  },
+                ),
+              ],
+            ],
           ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => context.go('/'),
+              child: const Text('Back To Quiz List'),
+            ),
+          ],
+        ),
       ),
     );
   }

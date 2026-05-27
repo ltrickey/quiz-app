@@ -32,6 +32,36 @@ query GetQuiz($id: UUID!) @auth(level: PUBLIC, insecureReason: "Quizzes are read
   }
 }
 
+# Returns the current user's rating for a quiz, if they've rated it.
+query GetMyRatingForQuiz($quizId: UUID!) @auth(level: USER) {
+  quizRatings(where: {
+    quizId: { eq: $quizId }
+    userId: { eq_expr: "auth.uid" }
+  }) {
+    rating
+  }
+}
+
+# Returns all quizzes the current user published, with nested attempts and
+# ratings so the client can compute averages.
+query GetMyPublishedQuizzes @auth(level: USER) {
+  quizzes(
+    where: { creatorUserId: { eq_expr: "auth.uid" } }
+    orderBy: [{ createdAt: DESC }]
+  ) {
+    id
+    title
+    createdAt
+    quizAttempts_on_quiz {
+      numCorrect
+      numTotal
+    }
+    quizRatings_on_quiz {
+      rating
+    }
+  }
+}
+
 # Only returns attempts belonging to the currently authenticated user.
 query GetAttemptsForQuiz($quizId: UUID!) @auth(level: USER) {
   quizAttempts(

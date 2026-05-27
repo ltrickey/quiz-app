@@ -5,15 +5,23 @@ import 'dart:convert';
 
 part 'create_quiz.dart';
 
+part 'delete_quiz.dart';
+
 part 'create_question.dart';
 
 part 'create_quiz_attempt.dart';
 
 part 'create_question_attempt.dart';
 
+part 'rate_quiz.dart';
+
 part 'list_quizzes.dart';
 
 part 'get_quiz.dart';
+
+part 'get_my_rating_for_quiz.dart';
+
+part 'get_my_published_quizzes.dart';
 
 part 'get_attempts_for_quiz.dart';
 
@@ -28,6 +36,11 @@ class QuizConnector {
   
   CreateQuizVariablesBuilder createQuiz ({required String title, required String description, required String createdByUsername, }) {
     return CreateQuizVariablesBuilder(dataConnect, title: title,description: description,createdByUsername: createdByUsername,);
+  }
+  
+  
+  DeleteQuizVariablesBuilder deleteQuiz ({required String id, }) {
+    return DeleteQuizVariablesBuilder(dataConnect, id: id,);
   }
   
   
@@ -46,6 +59,11 @@ class QuizConnector {
   }
   
   
+  RateQuizVariablesBuilder rateQuiz ({required String quizId, required int rating, }) {
+    return RateQuizVariablesBuilder(dataConnect, quizId: quizId,rating: rating,);
+  }
+  
+  
   ListQuizzesVariablesBuilder listQuizzes () {
     return ListQuizzesVariablesBuilder(dataConnect, );
   }
@@ -53,6 +71,16 @@ class QuizConnector {
   
   GetQuizVariablesBuilder getQuiz ({required String id, }) {
     return GetQuizVariablesBuilder(dataConnect, id: id,);
+  }
+  
+  
+  GetMyRatingForQuizVariablesBuilder getMyRatingForQuiz ({required String quizId, }) {
+    return GetMyRatingForQuizVariablesBuilder(dataConnect, quizId: quizId,);
+  }
+  
+  
+  GetMyPublishedQuizzesVariablesBuilder getMyPublishedQuizzes () {
+    return GetMyPublishedQuizzesVariablesBuilder(dataConnect, );
   }
   
   

@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -14,10 +15,13 @@ void main() async {
 
   await Firebase.initializeApp(
     options: const FirebaseOptions(
-      apiKey: 'local',
-      appId: 'local',
-      messagingSenderId: 'local',
-      projectId: 'local',
+      // These are emulator-only placeholder values — no real Firebase project is used.
+      // apiKey must start with "AIzaSy" and appId must match Firebase's ID format;
+      // the Android SDK validates the shape even in emulator mode.
+      apiKey: 'AIzaSy000000000000000000000000000000000',
+      appId: '1:000000000000:android:0000000000000000000000',
+      messagingSenderId: '000000000000',
+      projectId: 'demo-quiz-app',
     ),
   );
 
@@ -31,6 +35,9 @@ void main() async {
   // Point Data Connect at the local emulator (port 9399 from firebase.json).
   final connector = QuizConnector.instance;
   connector.dataConnect.useDataConnectEmulator(emulatorHost, 9399);
+
+  // Point Cloud Functions at the local emulator (port 5001 from firebase.json).
+  FirebaseFunctions.instance.useFunctionsEmulator(emulatorHost, 5001);
 
   final database = await AppDatabase.getInstance();
   final localRepo = FloorQuizRepository(database);

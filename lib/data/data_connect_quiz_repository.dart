@@ -1,10 +1,11 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_data_connect/firebase_data_connect.dart';
 import 'package:quiz_app/data/question.dart';
 import 'package:quiz_app/data/question_attempt.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
+import 'package:quiz_app/data/quiz_stats.dart';
 import 'package:quiz_app/dataconnect_generated/generated.dart';
 
 class DataConnectQuizRepository implements QuizRepository {
@@ -35,23 +36,23 @@ class DataConnectQuizRepository implements QuizRepository {
 
   @override
   Future<void> save(Quiz quiz) async {
-    final user = FirebaseAuth.instance.currentUser!;
-    final username = (user.displayName?.isNotEmpty == true)
-        ? user.displayName!
-        : user.email ?? 'Unknown';
-    final quizResult = await _connector
-        .createQuiz(title: quiz.title, description: quiz.description, createdByUsername: username)
-        .quizTime(quiz.quizTime)
-        .execute();
-    final quizId = quizResult.data.quiz_insert.id;
-
-    await Future.wait(quiz.questions.map((q) =>
-        _connector.createQuestion(
-          quizId: quizId,
-          prompt: q.prompt,
-          rightAnswer: q.rightAnswer,
-          wrongAnswers: q.wrongAnswers,
-        ).execute()));
+    // Quiz + questions are created inside a single Postgres transaction by the
+    // createQuizWithQuestions Cloud Function. This also enforces that
+    // creatorUserId is set from the verified auth token, never from client input.
+    await FirebaseFunctions.instance
+        .httpsCallable('createQuizWithQuestions')
+        .call({
+      'title': quiz.title,
+      'description': quiz.description,
+      'quizTime': quiz.quizTime,
+      'questions': quiz.questions
+          .map((q) => {
+                'prompt': q.prompt,
+                'rightAnswer': q.rightAnswer,
+                'wrongAnswers': q.wrongAnswers,
+              })
+          .toList(),
+    });
   }
 
   @override
@@ -86,6 +87,41 @@ class DataConnectQuizRepository implements QuizRepository {
               .map((qa) => QuestionAttempt(prompt: qa.prompt, correct: qa.correct))
               .toList(),
         )).toList();
+  }
+
+  Future<void> rateQuiz(String quizId, int rating) =>
+      _connector.rateQuiz(quizId: quizId, rating: rating).execute();
+
+  Future<int?> getMyRatingForQuiz(String quizId) async {
+    final result = await _connector.getMyRatingForQuiz(quizId: quizId).execute();
+    final ratings = result.data.quizRatings;
+    return ratings.isEmpty ? null : ratings.first.rating;
+  }
+
+  Future<List<QuizStats>> getMyPublishedQuizzes() async {
+    final result = await _connector.getMyPublishedQuizzes().execute();
+    return result.data.quizzes.map((q) {
+      final attempts = q.quizAttempts_on_quiz;
+      final ratings = q.quizRatings_on_quiz;
+
+      final avgScore = attempts.isEmpty
+          ? null
+          : attempts.map((a) => a.numCorrect / a.numTotal).reduce((a, b) => a + b) /
+              attempts.length;
+
+      final avgRating = ratings.isEmpty
+          ? null
+          : ratings.map((r) => r.rating).reduce((a, b) => a + b) / ratings.length;
+
+      return QuizStats(
+        id: q.id,
+        title: q.title,
+        createdAt: q.createdAt.toDateTime(),
+        attemptCount: attempts.length,
+        avgScore: avgScore,
+        avgRating: avgRating,
+      );
+    }).toList();
   }
 
   Quiz _quizToDomain(ListQuizzesQuizzes q) => Quiz(

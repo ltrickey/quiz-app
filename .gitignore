@@ -44,6 +44,10 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Cloud Functions
+functions/node_modules/
+functions/lib/
+
 # Firebase Data Connect Setup
 dataconnect/.dataconnect/
 

@@ -46,8 +46,16 @@ class AppDrawer extends StatelessWidget {
                 final result = await context.push<(Quiz, bool)>('/quiz-builder');
                 if (result != null && context.mounted) {
                   final (quiz, saveToCloud) = result;
-                  await (saveToCloud ? cloudRepo.save(quiz) : localRepo.save(quiz));
-                  if (context.mounted) context.go('/');
+                  try {
+                    await (saveToCloud ? cloudRepo.save(quiz) : localRepo.save(quiz));
+                    if (context.mounted) context.go('/');
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Failed to save quiz: $e')),
+                      );
+                    }
+                  }
                 }
               },
             ),

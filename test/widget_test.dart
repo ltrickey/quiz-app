@@ -412,6 +412,91 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
+  // TakeQuizView — star rating in results dialog
+  // ---------------------------------------------------------------------------
+
+  testWidgets('TakeQuizView: results dialog shows star rating for cloud quiz',
+      (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    when(cloud.saveAttempt(any)).thenAnswer((_) async {});
+
+    final quiz = Quiz('Cloud Quiz', '', [
+      Question('What is 2+2?', ['3', '5', '6'], '4'),
+    ], null, '0fe572f044b647eab0515e71eaf16059');
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp(home: TakeQuizView(quiz: quiz)),
+      localRepo: local,
+      cloudRepo: cloud,
+    ));
+    await tester.pump();
+
+    await tester.tap(find.text('4'));
+    await tester.pump();
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rate this quiz:'), findsOneWidget);
+  });
+
+  testWidgets('TakeQuizView: results dialog does not show star rating for local quiz',
+      (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    when(local.saveAttempt(any)).thenAnswer((_) async {});
+
+    final quiz = Quiz('Local Quiz', '', [
+      Question('What is 2+2?', ['3', '5', '6'], '4'),
+    ], null, '1');
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp(home: TakeQuizView(quiz: quiz)),
+      localRepo: local,
+      cloudRepo: cloud,
+    ));
+    await tester.pump();
+
+    await tester.tap(find.text('4'));
+    await tester.pump();
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rate this quiz:'), findsNothing);
+  });
+
+  testWidgets('TakeQuizView: tapping a star calls rateQuiz on cloud repo',
+      (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    when(cloud.saveAttempt(any)).thenAnswer((_) async {});
+    when(cloud.rateQuiz(any, any)).thenAnswer((_) async {});
+
+    final quiz = Quiz('Cloud Quiz', '', [
+      Question('What is 2+2?', ['3', '5', '6'], '4'),
+    ], null, '0fe572f044b647eab0515e71eaf16059');
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp(home: TakeQuizView(quiz: quiz)),
+      localRepo: local,
+      cloudRepo: cloud,
+    ));
+    await tester.pump();
+
+    await tester.tap(find.text('4'));
+    await tester.pump();
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+
+    // Tap the third star (rating = 3).
+    final stars = find.byIcon(Icons.star_border);
+    await tester.tap(stars.at(2));
+    await tester.pumpAndSettle();
+
+    verify(cloud.rateQuiz(any, any)).called(1);
+  });
+
+  // ---------------------------------------------------------------------------
   // QuizView — local quiz loads attempts from local repo
   // ---------------------------------------------------------------------------
 

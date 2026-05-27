@@ -1,5 +1,16 @@
 {
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs22"
+    }
+  ],
   "emulators": {
+    "functions": {
+      "port": 5001,
+      "host": "0.0.0.0"
+    },
     "dataconnect": {
       "dataDir": "dataconnect/.dataconnect/pgliteData",
       "port": 9399,

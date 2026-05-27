@@ -5,6 +5,13 @@ type Quiz @table {
   quizTime: Int
   createdAt: Timestamp! @default(expr: "request.time")
   createdByUsername: String!
+  creatorUserId: String! @default(expr: "auth.uid")
+}
+
+type QuizRating @table(key: ["quiz", "userId"]) {
+  quiz: Quiz!
+  userId: String! @default(expr: "auth.uid")
+  rating: Int!
 }
 
 type Question @table {

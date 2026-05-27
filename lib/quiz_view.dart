@@ -28,13 +28,21 @@ class _QuizViewState extends State<QuizView> {
 
   Future<void> _loadAttempts() async {
     if (widget.quiz.id == null) return;
-    final List<QuizAttempt> attempts;
-    if (widget.quiz.isCloud) {
-      attempts = await context.read<DataConnectQuizRepository>().getAttemptsForQuiz(widget.quiz.id!);
-    } else {
-      attempts = await context.read<QuizRepository>().getAttemptsForQuiz(widget.quiz.id!);
+    try {
+      final List<QuizAttempt> attempts;
+      if (widget.quiz.isCloud) {
+        attempts = await context.read<DataConnectQuizRepository>().getAttemptsForQuiz(widget.quiz.id!);
+      } else {
+        attempts = await context.read<QuizRepository>().getAttemptsForQuiz(widget.quiz.id!);
+      }
+      if (mounted) setState(() => _attempts = attempts);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load attempts: $e')),
+        );
+      }
     }
-    if (mounted) setState(() => _attempts = attempts);
   }
 
   @override
