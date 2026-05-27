@@ -9,7 +9,7 @@ class AuthNotifier extends ChangeNotifier {
   String? get displayName => _user?.displayName;
 
   AuthNotifier({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance {
-    _auth.authStateChanges().listen((user) {
+    _auth.userChanges().listen((user) {
       _user = user;
       notifyListeners();
     });
@@ -23,6 +23,10 @@ class AuthNotifier extends ChangeNotifier {
 
   Future<void> updateDisplayName(String name) async {
     await _auth.currentUser?.updateDisplayName(name);
+    // Force-refresh the JWT so Cloud Functions immediately see the new `name`
+    // claim rather than the stale cached token.
+    await _auth.currentUser?.getIdToken(true);
+    _user = _auth.currentUser;
     notifyListeners();
   }
 

@@ -34,9 +34,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _save() async {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) return;
+    final auth = context.read<AuthNotifier>();
+    final cloudRepo = context.read<DataConnectQuizRepository>();
     setState(() => _saving = true);
     try {
-      await context.read<AuthNotifier>().updateDisplayName(name);
+      await auth.updateDisplayName(name);
+      // Update createdByUsername on all cloud quizzes owned by this user so
+      // existing quiz tiles reflect the new name immediately.
+      await cloudRepo.updateMyQuizUsernames(name);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Username updated')),

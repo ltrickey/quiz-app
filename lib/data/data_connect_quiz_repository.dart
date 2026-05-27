@@ -92,6 +92,9 @@ class DataConnectQuizRepository implements QuizRepository {
   Future<void> rateQuiz(String quizId, int rating) =>
       _connector.rateQuiz(quizId: quizId, rating: rating).execute();
 
+  Future<void> updateMyQuizUsernames(String username) =>
+      _connector.updateMyQuizUsernames(username: username).execute();
+
   Future<int?> getMyRatingForQuiz(String quizId) async {
     final result = await _connector.getMyRatingForQuiz(quizId: quizId).execute();
     final ratings = result.data.quizRatings;

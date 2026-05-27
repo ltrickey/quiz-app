@@ -34,6 +34,15 @@ mutation CreateQuestionAttempt($quizAttemptId: UUID!, $prompt: String!, $correct
   questionAttempt_insert(data: { quizAttemptId: $quizAttemptId, prompt: $prompt, correct: $correct })
 }
 
+# Updates createdByUsername on all quizzes owned by the current user.
+# Called after the user changes their display name so existing quiz tiles stay in sync.
+mutation UpdateMyQuizUsernames($username: String!) @auth(level: USER) {
+  quiz_updateMany(
+    where: { creatorUserId: { eq_expr: "auth.uid" } }
+    data: { createdByUsername: $username }
+  )
+}
+
 # Upserts a rating — one rating per user per quiz.
 mutation RateQuiz($quizId: UUID!, $rating: Int!) @auth(level: USER) {
   quizRating_upsert(data: {

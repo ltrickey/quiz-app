@@ -536,6 +536,48 @@ ref.execute();
 ```
 
 
+### UpdateMyQuizUsernames
+#### Required Arguments
+```dart
+String username = ...;
+QuizConnector.instance.updateMyQuizUsernames(
+  username: username,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<UpdateMyQuizUsernamesData, UpdateMyQuizUsernamesVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await QuizConnector.instance.updateMyQuizUsernames(
+  username: username,
+);
+UpdateMyQuizUsernamesData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String username = ...;
+
+final ref = QuizConnector.instance.updateMyQuizUsernames(
+  username: username,
+).ref();
+ref.execute();
+```
+
+
 ### RateQuiz
 #### Required Arguments
 ```dart

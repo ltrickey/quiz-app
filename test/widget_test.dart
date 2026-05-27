@@ -23,11 +23,13 @@ import 'package:quiz_app/data/question_attempt.dart';
 import 'package:quiz_app/data/quiz.dart';
 import 'package:quiz_app/data/quiz_attempt.dart';
 import 'package:quiz_app/data/quiz_repository.dart';
+import 'package:quiz_app/data/quiz_stats.dart';
 import 'package:quiz_app/my_quizzes.dart';
 import 'package:quiz_app/quiz_builder.dart';
 import 'package:quiz_app/quiz_view.dart';
 import 'package:quiz_app/take_quiz_question.dart';
 import 'package:quiz_app/take_quiz_view.dart';
+import 'package:quiz_app/widgets/app_drawer.dart';
 
 import 'test_helpers.dart';
 import 'widget_test.mocks.dart';
@@ -39,19 +41,16 @@ void main() {
   // ---------------------------------------------------------------------------
 
   /// Wraps [child] with the three providers every screen needs.
+  ///
+  /// Pass [auth] to retain a reference to the fake for emitting auth state
+  /// changes after the widget tree is built.
   Widget withProviders({
     required Widget child,
     required MockQuizRepository localRepo,
     required MockDataConnectQuizRepository cloudRepo,
-    bool signedIn = false,
-    String? displayName,
-    String? email,
+    FakeFirebaseAuth? auth,
   }) {
-    final fakeAuth = FakeFirebaseAuth();
-    if (signedIn) {
-      Future.microtask(
-          () => fakeAuth.emitUser(FakeUser(displayName: displayName, email: email)));
-    }
+    final fakeAuth = auth ?? FakeFirebaseAuth();
     return MultiProvider(
       providers: [
         Provider<QuizRepository>(create: (_) => localRepo),
@@ -565,5 +564,244 @@ void main() {
 
     expect(find.textContaining('30 seconds'), findsOneWidget);
     verifyZeroInteractions(local);
+  });
+
+  // ---------------------------------------------------------------------------
+  // QuizStats — data class
+  // ---------------------------------------------------------------------------
+
+  test('QuizStats: constructs with required and optional fields', () {
+    final stats = QuizStats(
+      id: '1',
+      title: 'Test Quiz',
+      createdAt: DateTime(2026, 1, 1),
+      attemptCount: 5,
+      avgScore: 0.8,
+      avgRating: 4.2,
+    );
+    expect(stats.id, '1');
+    expect(stats.title, 'Test Quiz');
+    expect(stats.attemptCount, 5);
+    expect(stats.avgScore, 0.8);
+    expect(stats.avgRating, 4.2);
+  });
+
+  test('QuizStats: optional fields default to null', () {
+    final stats = QuizStats(
+      id: '2',
+      title: 'Empty',
+      createdAt: DateTime(2026, 1, 1),
+      attemptCount: 0,
+    );
+    expect(stats.avgScore, isNull);
+    expect(stats.avgRating, isNull);
+  });
+
+  // ---------------------------------------------------------------------------
+  // AppDrawer + MenuButton
+  // ---------------------------------------------------------------------------
+
+  testWidgets('AppDrawer: shows Quiz App title, My Quizzes, New Quiz when opened',
+      (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    when(local.getAll()).thenAnswer((_) async => []);
+    when(cloud.getAll()).thenAnswer((_) async => []);
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp.router(routerConfig: homeRouter()),
+      localRepo: local,
+      cloudRepo: cloud,
+    ));
+    await tester.pumpAndSettle();
+
+    // MenuButton tap also covers the openDrawer() line in menu_button.dart
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quiz App'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'My Quizzes'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'New Quiz'), findsOneWidget);
+  });
+
+  testWidgets('AppDrawer: shows Sign In and Sign Up tiles when not signed in',
+      (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    when(local.getAll()).thenAnswer((_) async => []);
+    when(cloud.getAll()).thenAnswer((_) async => []);
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp.router(routerConfig: homeRouter()),
+      localRepo: local,
+      cloudRepo: cloud,
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(ListTile, 'Sign In'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Sign Up'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Sign Out'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Profile'), findsNothing);
+  });
+
+  testWidgets('AppDrawer: shows display name, Profile, Sign Out when signed in',
+      (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    final fakeAuth = FakeFirebaseAuth();
+    when(local.getAll()).thenAnswer((_) async => []);
+    when(cloud.getAll()).thenAnswer((_) async => []);
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp.router(routerConfig: homeRouter()),
+      localRepo: local,
+      cloudRepo: cloud,
+      auth: fakeAuth,
+    ));
+    await tester.pumpAndSettle();
+
+    // Open drawer first so AppDrawer is built and AuthNotifier is subscribed.
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pump();
+
+    fakeAuth.emitUser(FakeUser(displayName: 'Alice'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alice'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Profile'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Sign Out'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Sign In'), findsNothing);
+  });
+
+  testWidgets('AppDrawer: shows email when signed in without display name',
+      (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    final fakeAuth = FakeFirebaseAuth();
+    when(local.getAll()).thenAnswer((_) async => []);
+    when(cloud.getAll()).thenAnswer((_) async => []);
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp.router(routerConfig: homeRouter()),
+      localRepo: local,
+      cloudRepo: cloud,
+      auth: fakeAuth,
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pump();
+
+    fakeAuth.emitUser(FakeUser(email: 'alice@example.com'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('alice@example.com'), findsOneWidget);
+  });
+
+  testWidgets('AppDrawer: Sign Out closes drawer and signs user out',
+      (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    final fakeAuth = FakeFirebaseAuth();
+    when(local.getAll()).thenAnswer((_) async => []);
+    when(cloud.getAll()).thenAnswer((_) async => []);
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp.router(routerConfig: homeRouter()),
+      localRepo: local,
+      cloudRepo: cloud,
+      auth: fakeAuth,
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pump();
+    fakeAuth.emitUser(FakeUser(displayName: 'Alice'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ListTile, 'Sign Out'));
+    await tester.pumpAndSettle();
+
+    // Drawer is closed; signed-out tiles now visible when drawer reopened.
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(ListTile, 'Sign In'), findsOneWidget);
+  });
+
+  testWidgets('AppDrawer: Sign In tile opens auth dialog', (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    when(local.getAll()).thenAnswer((_) async => []);
+    when(cloud.getAll()).thenAnswer((_) async => []);
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp.router(routerConfig: homeRouter()),
+      localRepo: local,
+      cloudRepo: cloud,
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ListTile, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Sign In'), findsWidgets);
+    expect(find.widgetWithText(TextField, 'Email'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Password'), findsOneWidget);
+  });
+
+  testWidgets('AppDrawer: Sign Up tile opens auth dialog', (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    when(local.getAll()).thenAnswer((_) async => []);
+    when(cloud.getAll()).thenAnswer((_) async => []);
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp.router(routerConfig: homeRouter()),
+      localRepo: local,
+      cloudRepo: cloud,
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ListTile, 'Sign Up'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Sign Up'), findsWidgets);
+  });
+
+  testWidgets('AppDrawer: Cancel button dismisses auth dialog', (tester) async {
+    final local = MockQuizRepository();
+    final cloud = MockDataConnectQuizRepository();
+    when(local.getAll()).thenAnswer((_) async => []);
+    when(cloud.getAll()).thenAnswer((_) async => []);
+
+    await tester.pumpWidget(withProviders(
+      child: MaterialApp.router(routerConfig: homeRouter()),
+      localRepo: local,
+      cloudRepo: cloud,
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ListTile, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
   });
 }

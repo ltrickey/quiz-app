@@ -13,6 +13,8 @@ part 'create_quiz_attempt.dart';
 
 part 'create_question_attempt.dart';
 
+part 'update_my_quiz_usernames.dart';
+
 part 'rate_quiz.dart';
 
 part 'list_quizzes.dart';
@@ -56,6 +58,11 @@ class QuizConnector {
   
   CreateQuestionAttemptVariablesBuilder createQuestionAttempt ({required String quizAttemptId, required String prompt, required bool correct, }) {
     return CreateQuestionAttemptVariablesBuilder(dataConnect, quizAttemptId: quizAttemptId,prompt: prompt,correct: correct,);
+  }
+  
+  
+  UpdateMyQuizUsernamesVariablesBuilder updateMyQuizUsernames ({required String username, }) {
+    return UpdateMyQuizUsernamesVariablesBuilder(dataConnect, username: username,);
   }
   
   

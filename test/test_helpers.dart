@@ -13,6 +13,9 @@ class FakeFirebaseAuth extends Fake implements FirebaseAuth {
   Stream<User?> authStateChanges() => _controller.stream;
 
   @override
+  Stream<User?> userChanges() => _controller.stream;
+
+  @override
   User? get currentUser => _currentUser;
 
   /// Emits [user] as the signed-in user (or null to sign out).
@@ -55,4 +58,7 @@ class FakeUser extends Fake implements User {
   Future<void> updateDisplayName(String? displayName) async {
     _displayName = displayName;
   }
+
+  @override
+  Future<String> getIdToken([bool forceRefresh = false]) async => 'fake-token';
 }

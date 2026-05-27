@@ -6,11 +6,11 @@ QuizConnector.instance.DeleteQuiz(deleteQuizVariables).execute();
 QuizConnector.instance.CreateQuestion(createQuestionVariables).execute();
 QuizConnector.instance.CreateQuizAttempt(createQuizAttemptVariables).execute();
 QuizConnector.instance.CreateQuestionAttempt(createQuestionAttemptVariables).execute();
+QuizConnector.instance.UpdateMyQuizUsernames(updateMyQuizUsernamesVariables).execute();
 QuizConnector.instance.RateQuiz(rateQuizVariables).execute();
 QuizConnector.instance.ListQuizzes().execute();
 QuizConnector.instance.GetQuiz(getQuizVariables).execute();
 QuizConnector.instance.GetMyRatingForQuiz(getMyRatingForQuizVariables).execute();
-QuizConnector.instance.GetMyPublishedQuizzes().execute();
 
 ```
 
