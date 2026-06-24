@@ -1,6 +1,6 @@
 # quiz_app
 
-A Flutter quiz app for creating and taking quizzes. Quizzes and attempts can be stored locally (SQLite via Floor) or in the cloud (Firebase Data Connect with PostgreSQL). Users authenticate via Firebase Auth to enable cloud storage.
+A quiz app for creating and taking quizzes, built in Dart/Flutter for Android. Quizzes consist of a text prompt, three wrong answers and one correct answer (all open text).  Quizzes can be saved and accessed locally (implemented with SQLite and Floor), or in the cloud (Firebase Data Connect and PostgreSQL).  In order to access the cloud features, users must sign up and authenticate (Firebase Auth).  This project uses Firebase Emulator rather than a live Firebase project.
 
 ## Prerequisites
 
@@ -10,9 +10,11 @@ A Flutter quiz app for creating and taking quizzes. Quizzes and attempts can be 
     - Android Emulator
 - [Node.js](https://nodejs.org/) (for Firebase CLI)
 - [Firebase CLI](https://firebase.google.com/docs/cli): `npm install -g firebase-tools` (for emulator & firebase setup)
-- [Firebase Emulator] Downloaded as part of Firebase CLI. This app uses the Firebase Auth, Data Connect, and Cloud Functions emulators for local development. No live Firebase project is required. Note: the Firebase Installations SDK (a dependency of Cloud Functions) always contacts real Firebase servers; using placeholder credentials will log a warning but the app functions normally for Auth and Data Connect. Cloud Function calls require a valid `google-services.json` to fully authenticate. Because of this design, there is no need to have a `.firebaserc` file, and `firebase.json` only holds emulator-specific data and no API keys.
+- [Firebase Emulator](https://firebase.google.com/docs/emulator-suite) Downloaded as part of Firebase CLI.
 
-## Setup Steps
+This app uses the Firebase Auth, Data Connect, and Cloud Functions emulators for local development. No live Firebase project is required. Note: the Firebase Installations SDK (a dependency of Cloud Functions) always contacts real Firebase servers; using placeholder credentials will log a warning but the app functions normally for Auth and Data Connect. Cloud Function calls require a valid `google-services.json` to fully authenticate. Because of this design, there is no need to have a `.firebaserc` file, and `firebase.json` only holds emulator-specific data and no API keys.
+
+## Development Setup Steps
 
 1. Install Flutter dependencies:
 ```bash
